@@ -11,11 +11,11 @@ List<String> objectKeys(JSObject object) => objectKeysRaw(object).toDartStringLi
 @JS()
 @anonymous
 class JsPropertyDescriptor {
-  external factory JsPropertyDescriptor({dynamic value});
+  external factory JsPropertyDescriptor({JSAny? value});
 }
 
 @JS('Object.defineProperty')
-external void defineProperty(dynamic object, String propertyName, JsPropertyDescriptor descriptor);
+external void defineProperty(JSObject object, String propertyName, JsPropertyDescriptor descriptor);
 
 String getJsFunctionName(JSFunction object) => object.name;
 

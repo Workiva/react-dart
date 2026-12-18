@@ -444,7 +444,7 @@ class ReactClassConfig {
 /// and <https://reactjs.org/docs/glossary.html#components>.
 @JS()
 @anonymous
-class ReactElement {
+extension type ReactElement._(JSObject _) implements JSObject {
   /// The type of this element.
   ///
   /// For DOM components, this will be a [String] tagName (e.g., `'div'`, `'a'`).
@@ -528,7 +528,7 @@ class ReactContext {
 /// __For internal/advanced use only.__
 @JS()
 @anonymous
-class InteropProps implements JsMap {
+extension type InteropProps._(JsMap _) implements JsMap {
   /// The Dart props for components using [Component], but not [Component2],
   /// which stores props as properties on this object.
   @Deprecated('Only used with the deprecated Component base class and not Component2,'
@@ -574,12 +574,12 @@ class ReactDartComponentInternal {
 /// A JS variable that can be used with Dart interop in order to force returning a JavaScript `null`.
 /// Use this if dart2js is possibly converting Dart `null` into `undefined`.
 @JS('_jsNull')
-external get jsNull;
+external JSAny? get jsNull;
 
 /// A JS variable that can be used with Dart interop in order to force returning a JavaScript `undefined`.
 /// Use this if dart2js is possibly converting Dart `undefined` into `null`.
 @JS('_jsUndefined')
-external get jsUndefined;
+external JSAny? get jsUndefined;
 
 /// Throws the error passed to it from Javascript.
 /// This allows us to catch the error in dart which re-dartifies the js errors/exceptions.

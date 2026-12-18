@@ -1,10 +1,9 @@
 library react_client.component_factory;
 
-import 'dart:js';
-import 'dart:js_util';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
-import 'package:js/js.dart';
-
+import 'package:js/js_util.dart';
 import 'package:react/react.dart';
 import 'package:react/react_client.dart';
 import 'package:react/react_client/js_backed_map.dart';
@@ -42,7 +41,7 @@ ReactNode listifyChildren(ReactNode children) {
 Map unconvertJsProps(/* ReactElement|ReactComponent */ instance) {
   // Read `props` via `getProperty` rather than a dynamic `instance.props`, which dart2js has to treat as
   // potentially targeting every `props` member in the program, slowing down global type inference.
-  final props = Map.from(JsBackedMap.backedBy(getProperty(instance as Object, 'props') as JsMap));
+  final props = Map.from(JsBackedMap.backedBy((instance as JSObject).getProperty<JsMap>('props'.toJS)));
 
   // Catch if a Dart component has been passed in. Component (version 1) can be identified by having the "internal"
   // prop. Component2, however, does not have that but can be detected by checking whether or not the style prop is a
@@ -60,6 +59,25 @@ Map unconvertJsProps(/* ReactElement|ReactComponent */ instance) {
   }
 
   return props;
+}
+
+JSAny? _jsifyRenderReturnResult(Object? object) {
+  if (object == null) return jsNull;
+
+  // E.g., ReactElement
+  if (object.isA<JSAny>()) return object as JSAny;
+
+  return switch (object) {
+    String() => object.toJS,
+    num() => object.toJS,
+    bool() => object.toJS,
+    List<ReactElement>() => object.toJS,
+    List<List<ReactElement>>() => object.map((o) => o.toJS).toList().toJS,
+    // FIXME this is a weird case
+    List() => object.jsify(),
+    // Unsupported objects.
+    _ => object.toJSBox,
+  };
 }
 
 /// Shared component factory proxy [build] method for components that utilize [JsBackedMap]s.
@@ -142,7 +160,7 @@ class ReactDartComponentFactoryProxy<TComponent extends Component> extends React
       // ignore: prefer_void_to_null
       if (ref is Function(Never)) {
         assert(!isRefArgumentDefinitelyNonNullable(ref), nonNullableCallbackRefArgMessage);
-        interopProps.ref = allowInterop((dynamic instance) {
+        interopProps.ref = (dynamic instance) {
           // Call as dynamic to perform dynamic dispatch, since we can't cast to CallbackRef<dynamic>,
           // and since calling with non-null values will fail at runtime due to the CallbackRef<Null> typing.
           if (instance is ReactComponent && instance.dartComponent != null) {
@@ -150,7 +168,7 @@ class ReactDartComponentFactoryProxy<TComponent extends Component> extends React
           }
 
           return (ref as dynamic)(instance);
-        });
+        }.toJS;
       } else if (ref is Ref) {
         interopProps.ref = ref.jsRef;
       } else {
@@ -220,9 +238,9 @@ class ReactJsContextComponentFactoryProxy extends ReactJsComponentFactoryProxy {
     if (isConsumer) {
       if (children is Function) {
         final contextCallback = children;
-        children = allowInterop((args) {
+        children = (args) {
           return contextCallback(ContextHelpers.unjsifyNewContext(args));
-        });
+        }.toJS;
       }
     }
 
@@ -311,15 +329,15 @@ class ReactDartFunctionComponentFactoryProxy extends ReactComponentFactoryProxy 
   final String? displayName;
 
   /// The React JS component definition of this Function Component.
-  final JsFunctionComponent reactFunction;
+  final JSFunction<JsFunctionComponent> reactFunction;
 
   ReactDartFunctionComponentFactoryProxy(DartFunctionComponent dartFunctionComponent, {String? displayName})
-      : displayName = displayName ?? getJsFunctionName(dartFunctionComponent),
+      : displayName = displayName,
         reactFunction = _wrapFunctionComponent(dartFunctionComponent,
-            displayName: displayName ?? getJsFunctionName(dartFunctionComponent));
+            displayName: displayName);
 
   @override
-  JsFunctionComponent get type => reactFunction;
+  JSFunction<JsFunctionComponent> get type => reactFunction;
 }
 
 /// A wrapper for a Dart component that's been wrapped by a JS component/HOC (e.g., [React.memo], [React.forwardRef]).
@@ -333,7 +351,7 @@ class ReactDartWrappedComponentFactoryProxy extends ReactComponentFactoryProxy w
   ReactDartWrappedComponentFactoryProxy.forwardRef(DartForwardRefFunctionComponent dartFunctionComponent,
       {String? displayName})
       : type = _wrapForwardRefFunctionComponent(dartFunctionComponent,
-            displayName: displayName ?? getJsFunctionName(dartFunctionComponent));
+            displayName: displayName);
 }
 
 /// Creates a function component from the given [dartFunctionComponent] that can be used with React.
@@ -342,23 +360,22 @@ class ReactDartWrappedComponentFactoryProxy extends ReactComponentFactoryProxy w
 ///
 /// In DDC, this will be the [DartFunctionComponent] name, but in dart2js it will be null unless
 /// overridden, since using runtimeType can lead to larger dart2js output.
-JsFunctionComponent _wrapFunctionComponent(DartFunctionComponent dartFunctionComponent, {String? displayName}) {
+JSFunction<JsFunctionComponent> _wrapFunctionComponent(DartFunctionComponent dartFunctionComponent, {String? displayName}) {
   // dart2js uses null and undefined interchangeably, meaning returning `null` from dart
   // may show up in js as `undefined`, ReactJS doesnt like that and expects a js `null` to be returned,
   // and throws if it gets `undefined`. `jsNull` is an interop variable that holds a JS `null` value
   // to force `null` as the return value if user returns a Dart `null`.
   // See: https://github.com/dart-lang/sdk/issues/27485
-  jsFunctionComponent(JsMap jsProps, [JsMap? _legacyContext]) =>
+  JSAny? jsFunctionComponent(JsMap jsProps, [JsMap? _legacyContext]) =>
       // ignore: invalid_use_of_visible_for_testing_member
-      componentZone.run(() => dartFunctionComponent(JsBackedMap.backedBy(jsProps)) ?? jsNull);
-  // ignore: omit_local_variable_types
-  final JsFunctionComponent interopFunction = allowInterop(jsFunctionComponent);
+      componentZone.run(() => _jsifyRenderReturnResult(dartFunctionComponent(JsBackedMap.backedBy(jsProps))));
+  final interopFunction = jsFunctionComponent.toJS;
   if (displayName != null) {
     // This is a work-around to display the correct name in the React DevTools and error boundary component stacks.
-    defineProperty(interopFunction, 'name', JsPropertyDescriptor(value: displayName));
+    defineProperty(interopFunction, 'name', JsPropertyDescriptor(value: displayName.toJS));
   }
   // ignore: invalid_use_of_protected_member
-  setProperty(interopFunction, 'dartComponentVersion', ReactDartComponentVersion.component2);
+  interopFunction.setProperty('dartComponentVersion'.toJS, ReactDartComponentVersion.component2.toJS);
   return interopFunction;
 }
 
@@ -377,12 +394,12 @@ ReactClass _wrapForwardRefFunctionComponent(DartForwardRefFunctionComponent dart
   // See: https://github.com/dart-lang/sdk/issues/27485
   jsFunctionComponent(JsMap props, dynamic ref) =>
       // ignore: invalid_use_of_visible_for_testing_member
-      componentZone.run(() => dartFunctionComponent(JsBackedMap.backedBy(props), ref) ?? jsNull);
+      componentZone.run(() => _jsifyRenderReturnResult(dartFunctionComponent(JsBackedMap.backedBy(props), ref)));
 
-  final interopFunction = allowInterop(jsFunctionComponent);
+  final interopFunction = jsFunctionComponent.toJS;
   if (displayName != null) {
     // This is a work-around to display the correct name in the React DevTools and error boundary component stacks.
-    defineProperty(interopFunction, 'name', JsPropertyDescriptor(value: displayName));
+    defineProperty(interopFunction, 'name', JsPropertyDescriptor(value: displayName.toJS));
   }
   final jsForwardRefFunction = React.forwardRef(interopFunction);
   // ignore: invalid_use_of_protected_member
