@@ -22,3 +22,4 @@ linter:
     prefer_if_elements_to_conditional_expressions: false
     overridden_fields: false
     type_annotate_public_apis: false
+    unnecessary_lambdas: false

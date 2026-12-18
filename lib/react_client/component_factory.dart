@@ -266,9 +266,8 @@ class ReactJsComponentFactoryProxy extends ReactComponentFactoryProxy {
     ReactClass jsClass, {
     this.shouldConvertDomProps = true,
     this.alwaysReturnChildrenAsList = false,
-    List<String> additionalRefPropKeys = const [],
-  })  : type = jsClass,
-        _additionalRefPropKeys = additionalRefPropKeys {
+    this._additionalRefPropKeys = const [],
+  })  : type = jsClass {
     ArgumentError.checkNotNull(jsClass, 'jsClass');
   }
 
