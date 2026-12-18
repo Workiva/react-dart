@@ -4,6 +4,8 @@ library react.src.react_client.internal_react_interop;
 
 // ignore_for_file: deprecated_member_use_from_same_package
 
+import 'dart:js_interop';
+
 import 'package:js/js.dart';
 import 'package:meta/meta.dart';
 
@@ -31,27 +33,10 @@ import '../../react.dart' show Component, Component2, ComponentFactory;
 @internal
 @JS()
 @anonymous
-class InteropContextValue {
-  external factory InteropContextValue();
+extension type InteropContextValue._(JSObject _) implements JSObject {
+  factory InteropContextValue() => InteropContextValue._(JSObject());
 }
 
-/// Internal react-dart information used to proxy React JS lifecycle to Dart
-/// [Component] instances.
-///
-/// __For internal/advanced use only.__
-///
-/// > __DEPRECATED - DO NOT USE__
-/// >
-/// > This API was never stable in any version of ReactJS, and was replaced with a new, incompatible context API
-/// > in ReactJS 16.
-/// >
-/// > This will be completely removed alongside the Component class.
-@internal
-class ReactDartContextInternal {
-  final dynamic value;
-
-  ReactDartContextInternal(this.value);
-}
 
 /// Marks [child] as validated, as if it were passed into [React.createElement]
 /// as a variadic child.

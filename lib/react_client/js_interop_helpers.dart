@@ -4,13 +4,11 @@
 library react_client.js_interop_helpers;
 
 import 'dart:collection';
-import 'dart:js_util';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
-import 'package:js/js.dart';
 import 'package:react/react_client/react_interop.dart' show forwardRef2;
 import 'package:react/src/js_interop_util.dart';
-
-import 'js_backed_map.dart';
 
 /// Like [identityHashCode], but uses a different hash for JS objects to work around:
 /// - an issue where [identityHashCode] adds an unwanted `$identityHash` property on JS objects: https://github.com/dart-lang/sdk/issues/47595
@@ -18,7 +16,7 @@ import 'js_backed_map.dart';
 int _jsObjectFriendlyIdentityHashCode(Object object) {
   // Try detecting JS objects so we don't add properties to them.
   // Workaround for https://github.com/dart-lang/sdk/issues/47595
-  if (object is JsMap) return _anonymousJsObjectOrFrozenObjectHashCode(object);
+  if (object.isA<JSObject>()) return _anonymousJsObjectOrFrozenObjectHashCode(object);
 
   // If this fails, then most likely the object is a frozen JS object, such as  props object or a variadic JSX children Array.
   // Note that props objects are typically handled by the above is JsMap case, though.
@@ -83,44 +81,42 @@ int _anonymousJsObjectOrFrozenObjectHashCode(Object _) => 0;
 /// converted. Maps and Iterables are copied to a new JavaScript object.
 /// Primitives and other transferable values are directly converted to their
 /// JavaScript type, and all other objects are proxied.
-dynamic jsifyAndAllowInterop(object) {
+JSObject jsifyAndAllowInterop(object) {
   if (object is! Map && object is! Iterable) {
     throw ArgumentError.value(object, 'object', 'must be a Map or Iterable');
   }
   return _convertDataTree(object);
 }
 
-_convertDataTree(data) {
+JSObject _convertDataTree(Object data) {
   // Use _jsObjectFriendlyIdentityHashCode instead of `identityHashCode`/`Map.identity()`
   // to work around https://github.com/dart-lang/sdk/issues/47595
   final _convertedObjects = LinkedHashMap(equals: identical, hashCode: _jsObjectFriendlyIdentityHashCode);
 
-  _convert(o) {
+  JSAny? _convert(Object? o) {
     if (_convertedObjects.containsKey(o)) {
       return _convertedObjects[o];
     }
-    if (o is Map) {
-      final convertedMap = newObject() as Object;
-      _convertedObjects[o] = convertedMap;
-      for (final key in o.keys) {
-        setProperty(convertedMap, nonNullableJsPropertyName(key), _convert(o[key]));
-      }
-      return convertedMap;
-    } else if (o is Iterable) {
-      final convertedList = [];
-      _convertedObjects[o] = convertedList;
-      convertedList.addAll(o.map(_convert));
-      return convertedList;
-    } else if (o is Function) {
-      final convertedFunction = allowInterop(o);
-      _convertedObjects[o] = convertedFunction;
-      return convertedFunction;
-    } else {
-      return o;
-    }
+
+    return switch (o) {
+      null => null,
+      String() => o.toJS,
+      bool() => o.toJS,
+      num() => o.toJS,
+      Map() => _convertedObjects[o] = (() {
+        final convertedMap = JSObject();
+        for (final key in o.keys) {
+          convertedMap.setProperty(nonNullableJsPropertyName(key), _convert(o[key]));
+        }
+        return convertedMap;
+      })(),
+      Iterable() => _convertedObjects[o] = o.map(_convert).toList().toJS,
+      Function() => _convertedObjects[o] = o.toJS,
+      Object() => o.toJSBox,
+    };
   }
 
-  return _convert(data);
+  return _convert(data)! as JSObject;
 }
 
 /// Keeps track of functions found when converting JS props to Dart props.

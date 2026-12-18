@@ -3,11 +3,11 @@ library js_map;
 
 import 'dart:collection';
 import 'dart:core';
-import 'dart:js_util' as js_util;
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
-import 'package:js/js.dart';
 import 'package:react/src/js_interop_util.dart';
-import 'package:react/src/react_client/private_utils.dart';
+import 'package:react/src/react_client/private_utils.dart' show DartValueWrapper;
 
 /// A view into a JavaScript object ([jsObject]) that conforms to the Dart [Map] interface.
 ///
@@ -38,8 +38,8 @@ class JsBackedMap extends MapBase<dynamic, dynamic> {
   factory JsBackedMap.fromJs(JsMap jsOther) => JsBackedMap()..addAllFromJs(jsOther);
 
   // Private helpers with narrower typing than we want to expose, for use in other methods
-  List<dynamic> get _keys => objectKeys(jsObject);
-  // Use keys to access the value instead oof `Object.values` since MSIE 11 doesn't support it
+  List<String> get _keys => objectKeys(jsObject);
+  // Use keys to access the values instead oof `Object.values` since MSIE 11 doesn't support it
   List<dynamic> get _values => _keys.map((key) => this[key]).toList();
 
   /// Adds all key/value pairs of the JS object [jsOther] to this map.
@@ -59,12 +59,12 @@ class JsBackedMap extends MapBase<dynamic, dynamic> {
 
   @override
   dynamic /*?*/ operator [](Object? key) {
-    return DartValueWrapper.unwrapIfNeeded(js_util.getProperty(jsObject, nonNullableJsPropertyName(key)));
+    return DartValueWrapper.unwrapIfNeeded(jsObject.getProperty(nonNullableJsPropertyName(key)));
   }
 
   @override
-  void operator []=(dynamic key, dynamic value) {
-    js_util.setProperty(jsObject, nonNullableJsPropertyName(key), DartValueWrapper.wrapIfNeeded(value));
+  void operator []=(dynamic key, Object? value) {
+    jsObject.setProperty(nonNullableJsPropertyName(key), DartValueWrapper.wrapIfNeeded(value));
   }
 
   @override
@@ -73,14 +73,14 @@ class JsBackedMap extends MapBase<dynamic, dynamic> {
   @override
   dynamic /*?*/ remove(Object? key) {
     final value = this[key];
-    _Reflect.deleteProperty(jsObject, key);
+    jsObject.delete(nonNullableJsPropertyName(key));
     return value;
   }
 
   @override
   void clear() {
     for (final key in _keys) {
-      _Reflect.deleteProperty(jsObject, key);
+      jsObject.delete(nonNullableJsPropertyName(key));
     }
   }
 
@@ -99,7 +99,7 @@ class JsBackedMap extends MapBase<dynamic, dynamic> {
   }
 
   @override
-  bool containsKey(Object? key) => js_util.hasProperty(jsObject, nonNullableJsPropertyName(key));
+  bool containsKey(Object? key) => jsObject.hasProperty(nonNullableJsPropertyName(key)).toDart;
 
   @override
   Iterable<dynamic> get values => _values;
@@ -132,8 +132,8 @@ class JsBackedMap extends MapBase<dynamic, dynamic> {
 /// type for use in [JsBackedMap] and other related utilities.
 @JS()
 @anonymous
-class JsMap {
-  external factory JsMap();
+extension type JsMap._(JSObject object) implements JSObject {
+  factory JsMap() => JsMap._(JSObject());
 }
 
 /// Returns a JsMap version of [map], which will be either:
@@ -156,10 +156,5 @@ JsMap jsBackingMapOrJsCopy(Map map) {
 
 @JS('Object')
 abstract class _Object {
-  external static void assign(JsMap to, JsMap from);
-}
-
-@JS('Reflect')
-abstract class _Reflect {
-  external static bool deleteProperty(JsMap target, dynamic propertyKey);
+  external static void assign(JSObject to, JSObject from);
 }

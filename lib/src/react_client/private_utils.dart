@@ -1,9 +1,9 @@
 @JS()
 library react_client_private_utils;
 
-import 'dart:js_util';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
-import 'package:js/js.dart';
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/src/js_interop_util.dart';
 import 'package:react/src/react_client/component_registration.dart' show registerComponent2;
@@ -20,9 +20,8 @@ bool _isJsApiValid = false;
     'This is only used with the legacy context APIs in the deprecated Component, and will be removed along with them.')
 InteropContextValue jsifyContext(Map<String, dynamic> context) {
   final interopContext = InteropContextValue();
-  context.forEach((key, value) {
-    // ignore: argument_type_not_assignable
-    setProperty(interopContext, key, ReactDartContextInternal(value));
+  context.forEach((key, Object? value) {
+    interopContext.setProperty(key.toJS, value?.toJSBox);
   });
 
   return interopContext;
@@ -39,8 +38,8 @@ T validateJsApiThenReturn<T>(T Function() computeReturn) {
 Map<String, dynamic> unjsifyContext(InteropContextValue interopContext) {
   // TODO consider using `contextKeys` for this if perf of objectKeys is bad.
   return {
-    for (final key in objectKeys(interopContext).cast<String>())
-      key: (getProperty(interopContext, key) as ReactDartContextInternal?)?.value
+    for (final key in objectKeys(interopContext))
+      key: (interopContext.getProperty(key.toJS) as JSBoxedDartObject?)?.toDart
   };
 }
 
@@ -74,19 +73,29 @@ class _DummyComponent2 extends Component2 {
 class DartValueWrapper {
   final Object? value;
 
-  const DartValueWrapper(this.value);
+  const DartValueWrapper._(this.value);
 
-  static dynamic wrapIfNeeded(Object? value) {
-    if (value is Function && !identical(allowInterop(value), value)) {
-      return DartValueWrapper(value);
-    }
-    return value;
+  static JSAny? wrapIfNeeded(Object? value) {
+    if (value == null) return null;
+    // FIXME is this equivalent to the previous `!identical(allowInterop(value), value)` check?
+    if (value.isA<JSFunction>()) return value as JSFunction;
+    return switch (value) {
+      String() => value.toJS,
+      bool() => value.toJS,
+      _ => value.toJSBox,
+    };
   }
 
-  static dynamic unwrapIfNeeded(Object? value) {
-    if (value is DartValueWrapper) {
-      return value.value;
+  static dynamic unwrapIfNeeded(JSAny? value) {
+    if (value == null) return null;
+
+    if (value.isA<JSBoxedDartObject>()) {
+      return (value as JSBoxedDartObject).toDart;
     }
-    return value;
+    return switch (value) {
+      JSString() => value.toDart,
+      JSBoolean() => value.toDart,
+      _ => value.toJSBox,
+    };
   }
 }
