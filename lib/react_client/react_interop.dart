@@ -17,6 +17,7 @@ import 'package:react/react.dart';
 import 'package:react/react_client/js_backed_map.dart';
 import 'package:react/react_client/component_factory.dart' show ReactDartWrappedComponentFactoryProxy;
 import 'package:react/src/react_client/dart2_interop_workaround_bindings.dart';
+import 'package:react/src/react_client/private_utils.dart';
 import 'package:react/src/typedefs.dart';
 
 typedef ReactJsComponentFactory = ReactElement Function(dynamic props, dynamic children);
@@ -101,14 +102,14 @@ class Ref<T> {
 
     // Note: this ReactComponent check will pass for many types of JS objects,
     // so don't assume for sure that it's a ReactComponent
-    if (jsCurrent is! Element && jsCurrent is ReactComponent) {
-      final dartCurrent = jsCurrent.dartComponent;
+    if (jsCurrent != null && jsCurrent is! Element && jsCurrent.isA<JSObject>()) {
+      final dartCurrent = (jsCurrent as ReactComponent).dartComponent;
 
       if (dartCurrent != null) {
         return dartCurrent as T;
       }
     }
-    return jsCurrent as T;
+    return DartValueWrapper.unwrapIfNeeded(jsCurrent) as T;
   }
 
   /// Sets the value of [current].
@@ -118,7 +119,7 @@ class Ref<T> {
     if (value is Component) {
       jsRef.current = value.jsThis;
     } else {
-      jsRef.current = value;
+      jsRef.current = DartValueWrapper.wrapIfNeeded(value);
     }
   }
 }
