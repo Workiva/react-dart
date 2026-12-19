@@ -206,7 +206,7 @@ abstract class ReactDartInteropStatics2 {
   }
 
   static void _updateContextWithJs(Component2 component, dynamic jsContext) {
-    component.context = ContextHelpers.unjsifyNewContext(jsContext);
+    component.context = DartValueWrapper.unwrapIfNeeded(jsContext);
   }
 
   static Component2 initComponent(ReactComponent jsThis, ComponentStatics2 componentStatics) => // dartfmt
@@ -217,7 +217,7 @@ abstract class ReactDartInteropStatics2 {
           // avoiding an interceptor lookup.
           ..jsThis = jsThis
           ..props = JsBackedMap.backedBy(jsThis.props)
-          ..context = ContextHelpers.unjsifyNewContext(jsThis.context);
+          ..context = DartValueWrapper.unwrapIfNeeded(jsThis.context);
 
         final jsState = jsBackingMapOrJsCopy(component.initialState);
         jsThis.state = jsState;

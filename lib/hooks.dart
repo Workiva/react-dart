@@ -360,7 +360,7 @@ T useCallback<T extends Function>(T callback, List dependencies) =>
 /// ```
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#usecontext>.
-T useContext<T>(Context<T> context) => ContextHelpers.unjsifyNewContext(React.useContext(context.jsThis)) as T;
+T useContext<T>(Context<T> context) => DartValueWrapper.unwrapIfNeeded(React.useContext(context.jsThis)) as T;
 
 /// Returns an empty mutable [Ref] object.
 ///

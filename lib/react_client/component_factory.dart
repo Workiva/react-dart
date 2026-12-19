@@ -11,6 +11,7 @@ import 'package:react/react_client/react_interop.dart';
 
 import 'package:react/src/js_interop_util.dart';
 import 'package:react/src/react_client/factory_util.dart';
+import 'package:react/src/react_client/private_utils.dart' show DartValueWrapper;
 
 // ignore: deprecated_member_use_from_same_package
 export 'package:react/src/react_client/factory_util.dart' show generateJsProps;
@@ -221,7 +222,7 @@ class ReactJsContextComponentFactoryProxy extends ReactJsComponentFactoryProxy {
       final contextCallback = children.tryJsUnboxAs<Function>();
       if (contextCallback != null) {
         children = (args) {
-          return contextCallback(ContextHelpers.unjsifyNewContext(args));
+          return contextCallback(DartValueWrapper.unwrapIfNeeded(args));
         }.toJS;
       }
     }
@@ -232,11 +233,9 @@ class ReactJsContextComponentFactoryProxy extends ReactJsComponentFactoryProxy {
   /// Returns a JavaScript version of the specified [props], preprocessed for consumption by ReactJS and prepared for
   /// consumption by the `react` library internals.
   JsMap generateExtendedJsProps(Map props) {
+    // The Provider's `value` doesn't need any special handling, since JsBackedMap wraps it (when needed)
+    // in a way that consumers can unwrap.
     final propsForJs = JsBackedMap.from(props);
-
-    if (isProvider) {
-      propsForJs['value'] = ContextHelpers.jsifyNewContext(propsForJs['value']);
-    }
 
     return propsForJs.jsObject;
   }

@@ -4,9 +4,8 @@
 @JS()
 library react_dart_context;
 
-import 'dart:js_util';
+import 'dart:js_interop';
 
-import 'package:js/js.dart';
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/react_client/component_factory.dart' show ReactJsContextComponentFactoryProxy;
 import 'package:react/src/react_client/private_utils.dart';
@@ -106,52 +105,26 @@ Context<TValue> createContext<TValue>([
   TValue? defaultValue,
   int Function(TValue? currentValue, TValue? nextValue)? calculateChangedBits,
 ]) {
-  final jsDefaultValue = ContextHelpers.jsifyNewContext(defaultValue);
+  final jsDefaultValue = DartValueWrapper.wrapIfNeeded(defaultValue);
 
-  ReactContext JSContext;
+  ReactContext jsContext;
   if (calculateChangedBits != null) {
-    int jsifyCalculateChangedBitsArgs(currentValue, nextValue) {
+    int jsifyCalculateChangedBitsArgs(JSAny? currentValue, JSAny? nextValue) {
       return calculateChangedBits(
-        ContextHelpers.unjsifyNewContext(currentValue) as TValue?,
-        ContextHelpers.unjsifyNewContext(nextValue) as TValue?,
+        DartValueWrapper.unwrapIfNeeded(currentValue) as TValue?,
+        DartValueWrapper.unwrapIfNeeded(nextValue) as TValue?,
       );
     }
 
-    JSContext = React.createContext(jsDefaultValue, allowInterop(jsifyCalculateChangedBitsArgs));
+    jsContext = React.createContext(jsDefaultValue, jsifyCalculateChangedBitsArgs.toJS);
   } else {
-    JSContext = React.createContext(jsDefaultValue);
+    jsContext = React.createContext(jsDefaultValue);
   }
 
   return Context(
-    ReactJsContextComponentFactoryProxy(JSContext.Provider, isProvider: true),
-    ReactJsContextComponentFactoryProxy(JSContext.Consumer, isConsumer: true),
-    JSContext,
+    ReactJsContextComponentFactoryProxy(jsContext.Provider, isProvider: true),
+    ReactJsContextComponentFactoryProxy(jsContext.Consumer, isConsumer: true),
+    jsContext,
   );
 }
 
-// A JavaScript symbol that we use as the key in a JS Object to wrap the Dart.
-@JS()
-external Object get _reactDartContextSymbol;
-
-/// A context utility for assisting with common needs of ReactDartContext.
-///
-/// __For internal/advanced use only.__
-abstract class ContextHelpers {
-  // Wraps context value in a JS Object for use on the JS side.
-  // It is wrapped so that the same Dart value can be retrieved from Dart with [_unjsifyNewContext].
-  static dynamic jsifyNewContext(Object? context) {
-    final jsContextHolder = newObject() as Object;
-    setProperty(jsContextHolder, _reactDartContextSymbol, DartValueWrapper.wrapIfNeeded(context));
-    return jsContextHolder;
-  }
-
-  // Unwraps context value from a JS Object for use on the Dart side.
-  // The value is unwrapped so that the same Dart value can be passed through js and retrived by Dart
-  // when used with [_jsifyNewContext].
-  static dynamic unjsifyNewContext(Object? interopContext) {
-    if (interopContext != null && hasProperty(interopContext, _reactDartContextSymbol)) {
-      return DartValueWrapper.unwrapIfNeeded(getProperty(interopContext, _reactDartContextSymbol));
-    }
-    return interopContext;
-  }
-}
