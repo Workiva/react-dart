@@ -491,12 +491,9 @@ Ref<T> useRefInit<T>(T initialValue) => Ref.fromJs(React.useRef(DartValueWrapper
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#usememo>.
 T useMemo<T>(T Function() createFunction, [List<dynamic>? dependencies]) =>
-    DartValueWrapper.unwrapIfNeeded(
-      React.useMemo(
-        (() => DartValueWrapper.wrapIfNeeded(createFunction())).toJS,
-        dependencies?.map(DartValueWrapper.wrapIfNeeded).toList().toJS,
-      ),
-    );
+    // React only stores the memoized value and never calls or inspects it,
+    // so it can be passed through as an opaque reference.
+    React.useMemo((() => createFunction().toExternalReference).toJS, _jsifyDependencies(dependencies)).toDartObject;
 
 /// Runs [sideEffect] synchronously after a [DartFunctionComponent] renders, but before the screen is updated.
 ///
@@ -687,4 +684,26 @@ dynamic useDebugValue<T>(T value, [dynamic Function(T)? format]) {
   return DartValueWrapper.unwrapIfNeeded(React.useDebugValue(DartValueWrapper.wrapIfNeeded(value), ((JSAny? value) => DartValueWrapper.unwrapIfNeeded(format(DartValueWrapper.unwrapIfNeeded(value)))).toJS));
 }
 
-JSArray<JSAny?>? _jsifyDependencies(List<Object?>? dependencies) => dependencies?.map(DartValueWrapper.wrapIfNeeded).toList().toJS;
+/// Converts hook [dependencies] to a JS array for React.
+///
+/// React compares each dependency to its previous value with `Object.is`, so each one is passed as an opaque reference,
+/// which (unlike boxing) preserves identity across renders.
+JSArray<JSAny?>? _jsifyDependencies(List<Object?>? dependencies) {
+  if (dependencies == null) return null;
+
+  final jsDependencies = _JsDependencies();
+  for (final dependency in dependencies) {
+    jsDependencies.push(dependency.toExternalReference);
+  }
+  return jsDependencies;
+}
+
+/// A JS array that opaque references can be added to.
+///
+/// [ExternalDartReference] isn't a JS type, so it can't be stored in a [JSArray] directly,
+/// but it can be passed to an external interop member like [push].
+extension type _JsDependencies._(JSArray<JSAny?> _) implements JSArray<JSAny?> {
+  _JsDependencies() : this._(JSArray());
+
+  external void push(ExternalDartReference<Object?> value);
+}

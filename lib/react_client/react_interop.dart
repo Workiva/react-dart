@@ -57,7 +57,10 @@ extension type React._(JSObject _) implements JSObject {
   external static JSFunction<T> useCallback<T extends Function>(JSFunction<T> callback, JSArray<JSAny?> dependencies);
   external static ReactContext useContext(ReactContext context);
   external static JsRef useRef([JSAny? initialValue]);
-  external static JSAny? useMemo(JSFunction<JSAny? Function()> createFunction, [JSArray<JSAny?>? dependencies]);
+  external static ExternalDartReference<T> useMemo<T>(
+    JSFunction<ExternalDartReference<T> Function()> createFunction, [
+    JSArray<JSAny?>? dependencies,
+  ]);
   external static void useLayoutEffect(JSFunction<JSAny? Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
   external static void useImperativeHandle(JSAny? ref, JSFunction<JSAny? Function()> createHandle, [JSArray<JSAny?>? dependencies]);
   // NOTE: The use of generics on the `useDebugValue` interop will break the hook.
