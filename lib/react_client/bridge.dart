@@ -1,7 +1,8 @@
 @JS()
 library react.react_client.bridge;
 
-import 'package:js/js.dart';
+import 'dart:js_interop';
+
 import 'package:meta/meta.dart';
 import 'package:react/react.dart';
 import 'package:react/react_client/js_backed_map.dart';
@@ -72,7 +73,7 @@ class Component2BridgeImpl extends Component2Bridge {
     if (callback == null) {
       component.jsThis.forceUpdate();
     } else {
-      component.jsThis.forceUpdate(allowInterop(callback));
+      component.jsThis.forceUpdate(callback.toJS);
     }
   }
 
@@ -86,29 +87,29 @@ class Component2BridgeImpl extends Component2Bridge {
     if (callback == null) {
       component.jsThis.setState(firstArg);
     } else {
-      component.jsThis.setState(firstArg, allowInterop(([_]) {
+      component.jsThis.setState(firstArg, ([_]) {
         callback();
-      }));
+      }.toJS);
     }
   }
 
   @override
   void setStateWithUpdater(Component2 component, StateUpdaterCallback stateUpdater, SetStateCallback? callback) {
-    final firstArg = allowInterop((JsMap jsPrevState, JsMap jsProps, [_]) {
+    final firstArg = (JsMap jsPrevState, JsMap jsProps, [_]) {
       final value = stateUpdater(
         JsBackedMap.backedBy(jsPrevState),
         JsBackedMap.backedBy(jsProps),
       );
       if (value == null) return null;
       return jsBackingMapOrJsCopy(value);
-    });
+    }.toJS;
 
     if (callback == null) {
       component.jsThis.setState(firstArg);
     } else {
-      component.jsThis.setState(firstArg, allowInterop(([_]) {
+      component.jsThis.setState(firstArg, ([_]) {
         callback();
-      }));
+      }.toJS);
     }
   }
 
@@ -140,12 +141,12 @@ class Component2BridgeImpl extends Component2Bridge {
         return error == null ? null : _JsError(error.toString());
       }
 
-      return MapEntry(propKey, allowInterop(handlePropValidator));
+      return MapEntry(propKey, handlePropValidator.toJS);
     })).jsObject;
   }
 }
 
 @JS('Error')
-class _JsError {
-  external _JsError(message);
+extension type _JsError._(JSObject _) implements JSObject {
+  external factory _JsError(message);
 }
