@@ -1,4 +1,5 @@
 import 'dart:html';
+import 'dart:js_interop';
 
 import 'package:react/src/react_client/synthetic_event_wrappers.dart' as events;
 
@@ -84,8 +85,8 @@ SyntheticDataTransfer? syntheticDataTransferFactory(Object? dt) {
     // anonymous JS objects have undefined behavior.
     final castedDt = dt as events.NonNativeDataTransfer;
 
-    rawFiles = castedDt.files;
-    rawTypes = castedDt.types;
+    rawFiles = castedDt.files?.toDart;
+    rawTypes = castedDt.types?.toDart.map((type) => type.toDart).toList();
 
     try {
       // Works around a bug in IE where dragging from outside the browser fails.

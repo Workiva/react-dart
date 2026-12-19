@@ -6,7 +6,10 @@ library react_client.synthetic_event_wrappers;
 
 // ignore_for_file: deprecated_member_use_from_same_package
 import 'dart:html';
-import 'package:js/js.dart';
+import 'dart:js_interop';
+
+// Getters that were untyped before the migration to `dart:js_interop` are exposed as `dynamic` via non-external
+// getters (backed by private `JSAny?` externals), so that consumers can keep accessing them dynamically.
 
 /// A cross-browser wrapper around the browser's [nativeEvent].
 ///
@@ -14,14 +17,9 @@ import 'package:js/js.dart';
 /// the events work identically across all browsers.
 ///
 /// See: <https://reactjs.org/docs/events.html#syntheticevent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticEvent {
-  /// [SyntheticEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticEvent` instead.
-  external factory SyntheticEvent._();
-
+///
+/// [SyntheticEvent]s cannot be manually instantiated. Use `createSyntheticEvent` instead.
+extension type SyntheticEvent._(JSObject _) implements JSObject {
   /// Indicates whether the [Event] bubbles up through the DOM or not.
   ///
   /// See: <https://developer.mozilla.org/en-US/docs/Web/API/Event/bubbles>
@@ -38,7 +36,10 @@ class SyntheticEvent {
   /// the [Element] on which the [Event] occurred.
   ///
   /// See: <https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget>
-  external get currentTarget;
+  dynamic get currentTarget => _currentTarget;
+
+  @JS('currentTarget')
+  external JSAny? get _currentTarget;
 
   /// Indicates whether or not [preventDefault] was called on the event.
   ///
@@ -73,13 +74,19 @@ class SyntheticEvent {
   external bool get isTrusted;
 
   /// The native browser event this wraps.
-  external /*DOMEvent*/ get nativeEvent;
+  dynamic get nativeEvent => _nativeEvent;
+
+  @JS('nativeEvent')
+  external JSAny? get _nativeEvent;
 
   /// A reference to the object that dispatched the event. It is different from [currentTarget] when the [Event]
   /// handler is called when [eventPhase] is [Event.BUBBLING_PHASE] or [Event.CAPTURING_PHASE].
   ///
   /// See: <https://developer.mozilla.org/en-US/docs/Web/API/Event/target>
-  external /*DOMEventTarget*/ get target;
+  dynamic get target => _target;
+
+  @JS('target')
+  external JSAny? get _target;
 
   /// Returns the time (in milliseconds) at which the [Event] was created.
   ///
@@ -97,25 +104,27 @@ class SyntheticEvent {
   /// Prevents further propagation of the current event.
   ///
   /// See: <https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation>
-  external dynamic get stopPropagation;
+  dynamic get stopPropagation => _stopPropagation;
+
+  @JS('stopPropagation')
+  external JSAny? get _stopPropagation;
 
   /// Cancels the [Event] if it is [cancelable], without stopping further propagation of the event.
   ///
   /// See: <https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault>
-  external void preventDefault();
+  // Non-external so that it can be torn off, which isn't allowed for external interop members.
+  void preventDefault() => _preventDefault();
+
+  @JS('preventDefault')
+  external void _preventDefault();
 }
 
 /// A [SyntheticEvent] wrapper that is specifically backed by a [ClipboardEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent/clipboardData>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticClipboardEvent extends SyntheticEvent {
-  /// [SyntheticClipboardEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticClipboardEvent` instead.
-  external factory SyntheticClipboardEvent._();
-
+///
+/// [SyntheticClipboardEvent]s cannot be manually instantiated. Use `createSyntheticClipboardEvent` instead.
+extension type SyntheticClipboardEvent._(JSObject _) implements SyntheticEvent {
   /// Holds a [DataTransfer] object, which can be used:
   ///
   /// - to specify what data should be put into the clipboard from the cut and copy event handlers, typically with a
@@ -123,20 +132,18 @@ class SyntheticClipboardEvent extends SyntheticEvent {
   /// - to obtain the data to be pasted from the paste event handler, typically with a getData(format) call.
   ///
   /// See: <https://developer.mozilla.org/en-US/docs/Web/API/ClipboardEvent/clipboardData>
-  external get clipboardData;
+  dynamic get clipboardData => _clipboardData;
+
+  @JS('clipboardData')
+  external JSAny? get _clipboardData;
 }
 
 /// A [SyntheticEvent] wrapper that is specifically backed by a [KeyboardEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticKeyboardEvent extends SyntheticEvent {
-  /// [SyntheticKeyboardEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticKeyboardEvent` instead.
-  external factory SyntheticKeyboardEvent._();
-
+///
+/// [SyntheticKeyboardEvent]s cannot be manually instantiated. Use `createSyntheticKeyboardEvent` instead.
+extension type SyntheticKeyboardEvent._(JSObject _) implements SyntheticEvent {
   /// Whether the `Alt` (`Option` or `⌥` on OS X) key was active when this event was generated.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/altKey>
@@ -202,14 +209,9 @@ class SyntheticKeyboardEvent extends SyntheticEvent {
 /// A [SyntheticEvent] wrapper that is specifically backed by a [CompositionEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/CompositionEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticCompositionEvent extends SyntheticEvent {
-  /// [SyntheticCompositionEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticCompositionEvent` instead.
-  external factory SyntheticCompositionEvent._();
-
+///
+/// [SyntheticCompositionEvent]s cannot be manually instantiated. Use `createSyntheticCompositionEvent` instead.
+extension type SyntheticCompositionEvent._(JSObject _) implements SyntheticEvent {
   /// The characters generated by the input method that raised this; its varies depending on the type of event
   /// that generated the this object.
   ///
@@ -220,36 +222,27 @@ class SyntheticCompositionEvent extends SyntheticEvent {
 /// A [SyntheticEvent] wrapper that is specifically backed by a [FocusEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticFocusEvent extends SyntheticEvent {
-  /// [SyntheticFocusEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticFocusEvent` instead.
-  external factory SyntheticFocusEvent._();
-
+///
+/// [SyntheticFocusEvent]s cannot be manually instantiated. Use `createSyntheticFocusEvent` instead.
+extension type SyntheticFocusEvent._(JSObject _) implements SyntheticEvent {
   /// A secondary target for this event.
   ///
   /// In some cases (such as when tabbing in or out a page), this property may be set to `null` for security reasons.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent/relatedTarget>
-  external dynamic get relatedTarget;
+  dynamic get relatedTarget => _relatedTarget;
+
+  @JS('relatedTarget')
+  external JSAny? get _relatedTarget;
 }
 
 /// A [SyntheticEvent] wrapper that represents a form event.
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticFormEvent extends SyntheticEvent {
-  /// [SyntheticFormEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticFormEvent` instead.
-  external factory SyntheticFormEvent._();
-}
+///
+/// [SyntheticFormEvent]s cannot be manually instantiated. Use `createSyntheticFormEvent` instead.
+extension type SyntheticFormEvent._(JSObject _) implements SyntheticEvent {}
 
 /// A JS object that looks like a [DataTransfer] but isn't one.
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class NonNativeDataTransfer {
+extension type NonNativeDataTransfer._(JSObject _) implements JSObject {
   /// The type of drag-and-drop operation currently selected or sets the operation to a new type.
   ///
   /// The value must be `none`, `copy`, `link` or `move`.
@@ -269,25 +262,20 @@ class NonNativeDataTransfer {
   /// If the drag operation doesn't involve dragging files, this property is an empty list.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/files>
-  external List<File> get files;
+  external JSArray<JSAny?>? get files;
 
   /// The formats that were set in the `dragstart` event.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/types>
-  external List<String> get types;
+  external JSArray<JSString>? get types;
 }
 
 /// A [SyntheticEvent] wrapper that is specifically backed by a [MouseEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticMouseEvent extends SyntheticEvent {
-  /// [SyntheticMouseEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticMouseEvent` instead.
-  external factory SyntheticMouseEvent._();
-
+///
+/// [SyntheticMouseEvent]s cannot be manually instantiated. Use `createSyntheticMouseEvent` instead.
+extension type SyntheticMouseEvent._(JSObject _) implements SyntheticEvent {
   /// Whether the `alt` key was down when this event was fired.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/altKey>
@@ -336,7 +324,10 @@ class SyntheticMouseEvent extends SyntheticEvent {
   /// The secondary target for this event, if there is one.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/relatedTarget>
-  external dynamic get relatedTarget;
+  dynamic get relatedTarget => _relatedTarget;
+
+  @JS('relatedTarget')
+  external JSAny? get _relatedTarget;
 
   /// The X coordinate of the mouse pointer in global (screen) coordinates.
   ///
@@ -357,14 +348,9 @@ class SyntheticMouseEvent extends SyntheticEvent {
 /// A [SyntheticEvent] wrapper that is specifically backed by a [PointerEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticPointerEvent extends SyntheticEvent {
-  /// [SyntheticPointerEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticPointerEvent` instead.
-  external factory SyntheticPointerEvent._();
-
+///
+/// [SyntheticPointerEvent]s cannot be manually instantiated. Use `createSyntheticPointerEvent` instead.
+extension type SyntheticPointerEvent._(JSObject _) implements SyntheticEvent {
   /// A unique identifier for the pointer causing the event.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/pointerId>
@@ -424,14 +410,9 @@ class SyntheticPointerEvent extends SyntheticEvent {
 /// A [SyntheticEvent] wrapper that is specifically backed by a [TouchEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticTouchEvent extends SyntheticEvent {
-  /// [SyntheticTouchEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticTouchEvent` instead.
-  external factory SyntheticTouchEvent._();
-
+///
+/// [SyntheticTouchEvent]s cannot be manually instantiated. Use `createSyntheticTouchEvent` instead.
+extension type SyntheticTouchEvent._(JSObject _) implements SyntheticEvent {
   /// Whether the `alt` key was down when this event was fired.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/altKey>
@@ -441,7 +422,7 @@ class SyntheticTouchEvent extends SyntheticEvent {
   /// previous touch event and this one.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/changedTouches>
-  external List<Touch> get changedTouches;
+  external TouchList get changedTouches;
 
   /// A value indicating whether or not the control key was down when this event was fired.
   ///
@@ -462,26 +443,21 @@ class SyntheticTouchEvent extends SyntheticEvent {
   /// started on the same element that is the target of this event.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/targetTouches>
-  external List<Touch> get targetTouches;
+  external TouchList get targetTouches;
 
   /// All the `Touch` objects representing all current points of contact with the surface, regardless
   /// of target or changed status.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/touches>
-  external List<Touch> get touches;
+  external TouchList get touches;
 }
 
 /// A [SyntheticEvent] wrapper that is specifically backed by a [TransitionEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/TransitionEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticTransitionEvent extends SyntheticEvent {
-  /// [SyntheticTransitionEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticTransitionEvent` instead.
-  external factory SyntheticTransitionEvent._();
-
+///
+/// [SyntheticTransitionEvent]s cannot be manually instantiated. Use `createSyntheticTransitionEvent` instead.
+extension type SyntheticTransitionEvent._(JSObject _) implements SyntheticEvent {
   /// Contains the name CSS property associated with the transition.
   external String get propertyName;
 
@@ -503,14 +479,9 @@ class SyntheticTransitionEvent extends SyntheticEvent {
 /// A [SyntheticEvent] wrapper that is specifically backed by a [AnimationEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/AnimationEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticAnimationEvent extends SyntheticEvent {
-  /// [SyntheticAnimationEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticAnimationEvent` instead.
-  external factory SyntheticAnimationEvent._();
-
+///
+/// [SyntheticAnimationEvent]s cannot be manually instantiated. Use `createSyntheticAnimationEvent` instead.
+extension type SyntheticAnimationEvent._(JSObject _) implements SyntheticEvent {
   /// The value of the animation-name that generated the animation.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/AnimationEvent/animationName>
@@ -536,34 +507,27 @@ class SyntheticAnimationEvent extends SyntheticEvent {
 /// A [SyntheticEvent] wrapper that is specifically backed by a [UIEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/UIEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticUIEvent extends SyntheticEvent {
-  /// [SyntheticUIEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticUIEvent` instead.
-  external factory SyntheticUIEvent._();
-
+///
+/// [SyntheticUIEvent]s cannot be manually instantiated. Use `createSyntheticUIEvent` instead.
+extension type SyntheticUIEvent._(JSObject _) implements SyntheticEvent {
   /// Details about the event, depending on the event type.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/UIEvent/detail>
   external num get detail;
 
   /// A `WindowProxy` that contains the view that generated the event.
-  external get view;
+  dynamic get view => _view;
+
+  @JS('view')
+  external JSAny? get _view;
 }
 
 /// A [SyntheticEvent] wrapper that is specifically backed by a [SyntheticWheelEvent].
 ///
 /// See <https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent>
-@JS()
-// TODO make @anonymous once https://github.com/dart-lang/sdk/issues/43939 is fixed
-class SyntheticWheelEvent extends SyntheticEvent {
-  /// [SyntheticWheelEvent]s cannot be manually instantiated.
-  ///
-  /// Use `createSyntheticWheelEvent` instead.
-  external factory SyntheticWheelEvent._();
-
+///
+/// [SyntheticWheelEvent]s cannot be manually instantiated. Use `createSyntheticWheelEvent` instead.
+extension type SyntheticWheelEvent._(JSObject _) implements SyntheticEvent {
   /// The horizontal scroll amount.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/deltaX>
