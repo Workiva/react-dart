@@ -54,7 +54,7 @@ extension type React._(JSObject _) implements JSObject {
   external static JSArray useState(JSAny? value);
   external static void useEffect(JSFunction<JSAny? Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
   external static JSArray useReducer(JSFunction reducer, JSAny? initialState, [JSFunction? init]);
-  external static JSFunction useCallback(JSFunction callback, JSArray<JSAny?> dependencies);
+  external static JSFunction<T> useCallback<T extends Function>(JSFunction<T> callback, JSArray<JSAny?> dependencies);
   external static ReactContext useContext(ReactContext context);
   external static JsRef useRef([JSAny? initialValue]);
   external static JSAny? useMemo(JSFunction<JSAny? Function()> createFunction, [JSArray<JSAny?>? dependencies]);

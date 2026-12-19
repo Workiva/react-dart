@@ -1,10 +1,12 @@
 @JS()
 library hooks;
 
-import 'package:js/js.dart';
+import 'dart:js_interop';
+
 import 'package:meta/meta.dart';
 import 'package:react/react.dart';
 import 'package:react/react_client/react_interop.dart';
+import 'package:react/src/react_client/private_utils.dart';
 
 /// A setter function returned as the second item in the result of a JS useState call,
 /// which accepts either a value or an updater function.
@@ -13,7 +15,7 @@ import 'package:react/react_client/react_interop.dart';
 ///
 /// We could make this generic, but the generic value wouldn't be used at all since the argument
 /// can only be expressed as `dynamic`.
-typedef _JsStateHookSetter/*<T>*/ = void Function(dynamic /*T|(T Function(T))*/ valueOrUpdater);
+typedef _JsStateHookSetter/*<T>*/ = void Function(JSAny? /*T|(T Function(T))*/ valueOrUpdater);
 
 /// The return value of [useState].
 ///
@@ -32,7 +34,7 @@ class StateHook<T> {
   final T _value;
 
   /// The second item in the pair returned by [React.useState].
-  final _JsStateHookSetter _setValue;
+  final JSFunction<_JsStateHookSetter> _setValue;
 
   StateHook._(this._value, this._setValue);
 
@@ -44,12 +46,14 @@ class StateHook<T> {
   /// Updates [value] to [newValue].
   ///
   /// See: <https://reactjs.org/docs/hooks-state.html#updating-state>.
-  void set(T newValue) => _setValue(newValue);
+  void set(T newValue) => _setValue.callAsFunction(DartValueWrapper.wrapIfNeeded(newValue));
 
   /// Updates [value] to the return value of [computeNewValue].
   ///
   /// See: <https://reactjs.org/docs/hooks-reference.html#functional-updates>.
-  void setWithUpdater(T Function(T oldValue) computeNewValue) => _setValue(allowInterop(computeNewValue));
+  void setWithUpdater(T Function(T oldValue) computeNewValue) => _setValue.callAsFunction(((JSAny? oldValue) {
+    return DartValueWrapper.wrapIfNeeded(computeNewValue(DartValueWrapper.unwrapIfNeeded(oldValue)));
+  }).toJS);
 }
 
 /// Adds local state to a [DartFunctionComponent]
@@ -75,8 +79,11 @@ class StateHook<T> {
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-state.html>.
 StateHook<T> useState<T>(T initialValue) {
-  final result = React.useState(initialValue);
-  return StateHook._(result[0] as T, result[1] as _JsStateHookSetter);
+  final result = React.useState(DartValueWrapper.wrapIfNeeded(initialValue));
+  return StateHook._(
+    DartValueWrapper.unwrapIfNeeded(result[0]) as T,
+    result[1]! as JSFunction<_JsStateHookSetter>,
+  );
 }
 
 /// Adds local state to a [DartFunctionComponent]
@@ -101,8 +108,11 @@ StateHook<T> useState<T>(T initialValue) {
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#lazy-initial-state>.
 StateHook<T> useStateLazy<T>(T Function() init) {
-  final result = React.useState(allowInterop(init));
-  return StateHook._(result[0] as T, result[1] as _JsStateHookSetter);
+  final result = React.useState((() => DartValueWrapper.wrapIfNeeded(init())).toJS);
+  return StateHook._(
+    DartValueWrapper.unwrapIfNeeded(result[0]) as T,
+    result[1]! as JSFunction<_JsStateHookSetter>,
+  );
 }
 
 /// Runs [sideEffect] after every completed render of a [DartFunctionComponent].
@@ -144,17 +154,17 @@ StateHook<T> useStateLazy<T>(T Function() init) {
 ///
 /// See: <https://reactjs.org/docs/hooks-effect.html#tip-optimizing-performance-by-skipping-effects>.
 void useEffect(dynamic Function() sideEffect, [List<Object?>? dependencies]) {
-  final wrappedSideEffect = allowInterop(() {
+  final wrappedSideEffect = () {
     final result = sideEffect();
     if (result is Function) {
-      return allowInterop(result);
+      return result.toJS;
     }
 
     /// When no cleanup function is returned, [sideEffect] returns undefined.
     return jsUndefined;
-  });
+  }.toJS;
 
-  return React.useEffect(wrappedSideEffect, dependencies);
+  return React.useEffect(wrappedSideEffect, );
 }
 
 /// The return value of [useReducer].
@@ -321,7 +331,8 @@ ReducerHook<TState, TAction, TInit> useReducerLazy<TState, TAction, TInit>(
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#usecallback>.
 T useCallback<T extends Function>(T callback, List dependencies) =>
-    React.useCallback(allowInterop(callback), dependencies) as T;
+// FIXME gross, seems like we might need typed versions of this
+    React.useCallback(callback.toJS, _jsifyDependencies(dependencies)).callAsFunction;
 
 /// Returns the value of the nearest [Context.Provider] for the provided [context] object every time that context is
 /// updated.
@@ -425,7 +436,7 @@ Ref<T?> useRef<T>([
 /// ```
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#useref>.
-Ref<T> useRefInit<T>(T initialValue) => Ref.fromJs(React.useRef(initialValue));
+Ref<T> useRefInit<T>(T initialValue) => Ref.fromJs(React.useRef(DartValueWrapper.wrapIfNeeded(initialValue)));
 
 /// Returns a memoized version of the return value of [createFunction].
 ///
@@ -459,7 +470,12 @@ Ref<T> useRefInit<T>(T initialValue) => Ref.fromJs(React.useRef(initialValue));
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#usememo>.
 T useMemo<T>(T Function() createFunction, [List<dynamic>? dependencies]) =>
-    React.useMemo(allowInterop(createFunction), dependencies) as T;
+    DartValueWrapper.unwrapIfNeeded(
+      React.useMemo(
+        (() => DartValueWrapper.wrapIfNeeded(createFunction())).toJS,
+        dependencies?.map(DartValueWrapper.wrapIfNeeded).toList().toJS,
+      ),
+    );
 
 /// Runs [sideEffect] synchronously after a [DartFunctionComponent] renders, but before the screen is updated.
 ///
@@ -495,17 +511,17 @@ T useMemo<T>(T Function() createFunction, [List<dynamic>? dependencies]) =>
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#uselayouteffect>.
 void useLayoutEffect(dynamic Function() sideEffect, [List<Object?>? dependencies]) {
-  final wrappedSideEffect = allowInterop(() {
+  final wrappedSideEffect = () {
     final result = sideEffect();
     if (result is Function) {
-      return allowInterop(result);
+      return result.toJS;
     }
 
     /// When no cleanup function is returned, [sideEffect] returns undefined.
     return jsUndefined;
-  });
+  }.toJS;
 
-  return React.useLayoutEffect(wrappedSideEffect, dependencies);
+  return React.useLayoutEffect(wrappedSideEffect, _jsifyDependencies(dependencies));
 }
 
 /// Customizes the [ref] value that is exposed to parent components when using [forwardRef2] by setting `ref.current`
@@ -570,7 +586,7 @@ void useImperativeHandle(dynamic ref, dynamic Function() createHandle, [List<dyn
     // - https://github.com/facebook/flow/blob/master@%7B2020-09-08%7D/lib/react.js#L373
     // - https://github.com/facebook/flow/blob/master@%7B2020-09-08%7D/lib/react.js#L305
     // and not just a ref object, so we type it as dynamic here.
-    React.useImperativeHandle(ref is Ref ? ref.jsRef : ref, allowInterop(createHandle), dependencies);
+    React.useImperativeHandle(ref is Ref ? ref.jsRef : ref, (() => DartValueWrapper.wrapIfNeeded(createHandle)).toJS, _jsifyDependencies(dependencies));
 
 /// Displays [value] as a label for a custom hook in React DevTools.
 ///
@@ -645,7 +661,9 @@ void useImperativeHandle(dynamic ref, dynamic Function() createHandle, [List<dyn
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#usedebugvalue>.
 dynamic useDebugValue<T>(T value, [dynamic Function(T)? format]) {
   if (format == null) {
-    return React.useDebugValue(value);
+    return DartValueWrapper.unwrapIfNeeded(React.useDebugValue(DartValueWrapper.wrapIfNeeded(value)));
   }
-  return React.useDebugValue(value, allowInterop(format));
+  return DartValueWrapper.unwrapIfNeeded(React.useDebugValue(DartValueWrapper.wrapIfNeeded(value), ((JSAny? value) => DartValueWrapper.unwrapIfNeeded(format(DartValueWrapper.unwrapIfNeeded(value)))).toJS));
 }
+
+JSArray<JSAny?>? _jsifyDependencies(List<Object?>? dependencies) => dependencies?.map(DartValueWrapper.wrapIfNeeded).toList().toJS;
