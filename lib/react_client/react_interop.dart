@@ -63,7 +63,7 @@ extension type React._(JSObject _) implements JSObject {
     JSFunction<ExternalDartReference<Object?> Function(ExternalDartReference<Object?> initialArg)> init,
   );
   external static JSFunction<T> useCallback<T extends Function>(JSFunction<T> callback, JSArray<JSAny?> dependencies);
-  external static ReactContext useContext(ReactContext context);
+  external static JSAny? useContext(ReactContext context);
   external static JsRef useRef([JSAny? initialValue]);
   external static ExternalDartReference<T> useMemo<T>(
     JSFunction<ExternalDartReference<T> Function()> createFunction, [
