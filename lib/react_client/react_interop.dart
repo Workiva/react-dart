@@ -30,13 +30,13 @@ extension type React._(JSObject _) implements JSObject {
   external static ReactElement cloneElement(ReactElement element, [JsMap? props, JSAny? children]);
   external static ReactContext createContext([
     JSAny? defaultValue,
-    JSFunction<int Function(dynamic currentValue, dynamic nextValue)>? calculateChangedBits,
+    JSFunction<int Function(JSAny? currentValue, JSAny? nextValue)>? calculateChangedBits,
   ]);
   @Deprecated('For internal use only.')
   external static ReactClass createClass(ReactClassConfig reactClassConfig);
   external static ReactElement createElement(JSAny type, JsMap? props, [JSAny? children]);
   external static JsRef createRef();
-  external static ReactClass forwardRef(JSFunction<Function(JsMap props, dynamic ref)> wrapperFunction);
+  external static ReactClass forwardRef(JSFunction<JSAny? Function(JsMap props, JSAny? ref)> wrapperFunction);
   external static ReactClass memo(
     JSAny wrapperFunction, [
     JSFunction<bool Function(JsMap prevProps, JsMap nextProps)>? areEqual,
@@ -50,16 +50,16 @@ extension type React._(JSObject _) implements JSObject {
   external static ReactClass get Fragment;
 
   external static List<dynamic> useState(JSAny? value);
-  external static void useEffect(JSFunction<dynamic Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
+  external static void useEffect(JSFunction<JSAny? Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
   external static List<dynamic> useReducer(JSFunction reducer, JSAny? initialState, [JSFunction? init]);
   external static JSFunction useCallback(JSFunction callback, JSArray<JSAny?> dependencies);
   external static ReactContext useContext(ReactContext context);
   external static JsRef useRef([JSAny? initialValue]);
-  external static dynamic useMemo(JSFunction<dynamic Function()> createFunction, [JSArray<JSAny?>? dependencies]);
-  external static void useLayoutEffect(JSFunction<dynamic Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
-  external static void useImperativeHandle(JSAny? ref, JSFunction<dynamic Function()> createHandle, [JSArray<JSAny?>? dependencies]);
+  external static JSAny? useMemo(JSFunction<JSAny? Function()> createFunction, [JSArray<JSAny?>? dependencies]);
+  external static void useLayoutEffect(JSFunction<JSAny? Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
+  external static void useImperativeHandle(JSAny? ref, JSFunction<JSAny? Function()> createHandle, [JSArray<JSAny?>? dependencies]);
   // NOTE: The use of generics on the `useDebugValue` interop will break the hook.
-  external static dynamic useDebugValue(JSAny? value, [JSFunction? format]);
+  external static JSAny? useDebugValue(JSAny? value, [JSFunction? format]);
 }
 
 /// Creates a [Ref] object that can be attached to a [ReactElement] via the ref prop.
@@ -303,7 +303,7 @@ extension type PropTypes._(JSObject _) implements JSObject {
   /// To reset the cache while testing call PropTypes.resetWarningCache()
   ///
   /// See: <https://www.npmjs.com/package/prop-types#proptypesresetwarningcache>
-  external static resetWarningCache();
+  external static JSAny? resetWarningCache();
 }
 
 // ----------------------------------------------------------------------------
@@ -440,7 +440,7 @@ extension type ReactElement._(JSObject _) implements JSObject {
   /// For DOM components, this will be a [String] tagName (e.g., `'div'`, `'a'`).
   ///
   /// For composite components (react-dart or pure JS), this will be a [ReactClass].
-  external dynamic get type;
+  external JSAny get type;
 
   /// The props this element was created with.
   external InteropProps get props;
@@ -457,7 +457,7 @@ extension type ReactElement._(JSObject _) implements JSObject {
   /// [Component]/[ReactComponent]/[Element] after it has been rendered.
   ///
   /// See: <https://reactjs.org/docs/refs-and-the-dom.html>.
-  external dynamic get ref;
+  external JSAny? get ref;
 }
 
 /// A virtual DOM node representing a React Portal, returned by [ReactDom.createPortal].
@@ -470,8 +470,8 @@ extension type ReactElement._(JSObject _) implements JSObject {
 ///
 /// See: <https://reactjs.org/docs/portals.html>
 extension type ReactPortal._(JSObject _) implements JSObject {
-  external dynamic /* ReactNodeList */ get children;
-  external dynamic get containerInfo;
+  external JSAny? /* ReactNodeList */ get children;
+  external JSAny? get containerInfo;
 }
 
 /// The JavaScript component instance, which backs each react-dart [Component].
@@ -481,10 +481,10 @@ extension type ReactComponent._(JSObject _) implements JSObject {
   external Component? get dartComponent;
   // TODO how to make this JsMap without breaking stuff?
   external InteropProps get props;
-  external dynamic /*?*/ get context;
+  external JSAny? get context;
   external JsMap? get state;
   external set state(JsMap? value);
-  external get refs;
+  external JSAny? get refs;
   external void setState(JSAny? state, [JSFunction? callback]);
   external void forceUpdate([JSFunction? callback]);
 }
