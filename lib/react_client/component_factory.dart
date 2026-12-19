@@ -217,8 +217,9 @@ class ReactJsContextComponentFactoryProxy extends ReactJsComponentFactoryProxy {
     var children = generateChildren(childrenArgs);
 
     if (isConsumer) {
-      if (children is Function) {
-        final contextCallback = children;
+      // TODO this is gross, maybe we have a version of generateChildren that doesn't jsify?
+      final contextCallback = children.tryJsUnboxAs<Function>();
+      if (contextCallback != null) {
         children = (args) {
           return contextCallback(ContextHelpers.unjsifyNewContext(args));
         }.toJS;
@@ -238,6 +239,20 @@ class ReactJsContextComponentFactoryProxy extends ReactJsComponentFactoryProxy {
     }
 
     return propsForJs.jsObject;
+  }
+}
+
+extension on JSAny? {
+  Object? get tryJsUnbox {
+    final self = this;
+    if (self != null && isA<JSBoxedDartObject>()) {
+      return (self as JSBoxedDartObject).toDart;
+    }
+    return null;
+  }
+  T? tryJsUnboxAs<T>() {
+    final unboxed = tryJsUnbox;
+    return unboxed is T ? unboxed : null;
   }
 }
 
