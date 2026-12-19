@@ -363,6 +363,25 @@ main() {
           expect(countRef!.text, '5', reason: 'increments by 2 because delta updated');
         });
       });
+
+      // Regression test for FED-516
+      test('returns a callback that can be called with named arguments', () {
+        final calls = <List<String?>>[];
+        late void Function(String positional, {String? named}) namedCallback;
+
+        final UseCallbackNamedArgsTest = react.registerFunctionComponent((props) {
+          namedCallback = useCallback((String positional, {String? named}) {
+            calls.add([positional, named]);
+          }, []);
+          return null;
+        });
+        react_dom.render(UseCallbackNamedArgsTest({}), DivElement());
+
+        namedCallback('positional arg', named: 'named arg');
+        expect(calls, [
+          ['positional arg', 'named arg']
+        ]);
+      });
     });
 
     group('useContext -', () {

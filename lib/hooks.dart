@@ -349,8 +349,11 @@ JSFunction<JSAny? Function(JSAny? state, JSAny? action)> _jsifyReducer<TState, T
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#usecallback>.
 T useCallback<T extends Function>(T callback, List dependencies) =>
-// FIXME gross, seems like we might need typed versions of this
-    React.useCallback(callback.toJS, _jsifyDependencies(dependencies)).callAsFunction;
+    // React only stores the callback and compares dependencies (its useCallback and useMemo implementations are
+    // nearly identical), so use useMemo to store the Dart function as-is instead of passing it to React.useCallback.
+    // This avoids converting it to a JS function, which can't be done for an arbitrary generic function type,
+    // and which broke calling callbacks with named arguments (FED-516).
+    useMemo(() => callback, dependencies);
 
 /// Returns the value of the nearest [Context.Provider] for the provided [context] object every time that context is
 /// updated.
