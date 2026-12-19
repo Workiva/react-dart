@@ -141,10 +141,10 @@ class ReactDartComponentFactoryProxy<TComponent extends Component> extends React
       // ignore: prefer_void_to_null
       if (ref is Function(Never)) {
         assert(!isRefArgumentDefinitelyNonNullable(ref), nonNullableCallbackRefArgMessage);
-        interopProps.ref = (dynamic instance) {
+        interopProps.ref = (JSAny? instance) {
           // Call as dynamic to perform dynamic dispatch, since we can't cast to CallbackRef<dynamic>,
           // and since calling with non-null values will fail at runtime due to the CallbackRef<Null> typing.
-          if (instance is ReactComponent && instance.dartComponent != null) {
+          if (instance != null && instance.isA<JSObject>() && (instance as ReactComponent).dartComponent != null) {
             return (ref as dynamic)(instance.dartComponent);
           }
 
