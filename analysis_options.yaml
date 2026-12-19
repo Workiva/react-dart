@@ -5,6 +5,7 @@ analyzer:
     implicit-casts: false
   errors:
     must_call_super: error
+    invalid_runtime_check_with_js_interop_types: warning
     comment_references: info
     # This is too noisy since it warns for all lifecycle methods.
     always_declare_return_types: ignore
