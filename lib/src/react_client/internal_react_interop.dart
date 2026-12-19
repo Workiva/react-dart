@@ -6,14 +6,12 @@ library react.src.react_client.internal_react_interop;
 
 import 'dart:js_interop';
 
-import 'package:js/js.dart';
 import 'package:meta/meta.dart';
 
 import 'package:react/react_client/bridge.dart';
 import 'package:react/react_client/js_backed_map.dart';
 import 'package:react/react_client/react_interop.dart'
-    show React, ReactClass, ReactComponent, ReactDartComponentInternal, ReactContext;
-import 'package:react/src/typedefs.dart';
+    show React, ReactClass, ReactContext;
 
 import '../../react.dart' show Component, Component2, ComponentFactory;
 
@@ -79,32 +77,22 @@ external ReactClass createReactDartComponentClass2(JsMap dartInteropStatics, Com
     [JsComponentConfig2? jsConfig]);
 
 /// An object that stores static methods used by all Dart components.
-@JS()
-@anonymous
+///
+/// Dart objects passed between these methods and the JS (e.g., the [Component] returned by `initComponent`
+/// and passed back to other methods) are passed as [ExternalDartReference]s.
 @internal
-class ReactDartInteropStatics {
+extension type ReactDartInteropStatics._(JSObject _) implements JSObject {
   external factory ReactDartInteropStatics({
-    Component Function(
-      ReactComponent jsThis,
-      ReactDartComponentInternal internal,
-      InteropContextValue context,
-      ComponentStatics componentStatics,
-    )
-        initComponent,
-    InteropContextValue Function(Component component) handleGetChildContext,
-    void Function(Component component) handleComponentWillMount,
-    void Function(Component component) handleComponentDidMount,
-    void Function(
-      Component component,
-      ReactDartComponentInternal nextInternal,
-      InteropContextValue nextContext,
-    )
-        handleComponentWillReceiveProps,
-    bool Function(Component component, InteropContextValue nextContext) handleShouldComponentUpdate,
-    void Function(Component component, InteropContextValue nextContext) handleComponentWillUpdate,
-    void Function(Component component, ReactDartComponentInternal prevInternal) handleComponentDidUpdate,
-    void Function(Component component) handleComponentWillUnmount,
-    ReactNode Function(Component component) handleRender,
+    required JSFunction initComponent,
+    required JSFunction handleGetChildContext,
+    required JSFunction handleComponentWillMount,
+    required JSFunction handleComponentDidMount,
+    required JSFunction handleComponentWillReceiveProps,
+    required JSFunction handleShouldComponentUpdate,
+    required JSFunction handleComponentWillUpdate,
+    required JSFunction handleComponentDidUpdate,
+    required JSFunction handleComponentWillUnmount,
+    required JSFunction handleRender,
   });
 }
 

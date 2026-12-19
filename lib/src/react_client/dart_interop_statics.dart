@@ -1,16 +1,15 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:html';
-import 'dart:js';
-import 'dart:js_util';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
-import 'package:js/js.dart';
 import 'package:meta/meta.dart';
 import 'package:react/react_client/bridge.dart';
 import 'package:react/react_client/js_backed_map.dart';
-import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/react_client/zone.dart';
+import 'package:react/src/react_client/factory_util.dart' show jsifyReactNode;
 import 'package:react/src/react_client/internal_react_interop.dart';
 
 import 'package:react/src/react_client/private_utils.dart';
@@ -29,17 +28,19 @@ final ReactDartInteropStatics dartInteropStatics = (() {
           ComponentStatics componentStatics) =>
       zone.run(() {
         void jsRedraw() {
-          jsThis.setState(newObject());
+          jsThis.setState(JSObject());
         }
 
         // Use a LHS type to ensure this has the same exact static type
         // (including arguments and return types) as initComponentInternal expects.
         // ignore: omit_local_variable_types, prefer_function_declarations_over_variables
         final RefMethod getRef = (name) {
-          final ref = getProperty(jsThis.refs as Object, name);
+          final ref = (jsThis.refs! as JSObject).getProperty(name.toJS);
           if (ref == null) return null;
           if (ref is Element) return ref;
-          if (ref is ReactComponent) return ref.dartComponent ?? ref;
+          // Like the previous `is ReactComponent` check, this passes for any JS object,
+          // so don't assume for sure that it's a ReactComponent.
+          if (ref.isA<JSObject>()) return (ref as ReactComponent).dartComponent ?? ref;
 
           return ref;
         };
@@ -185,17 +186,41 @@ final ReactDartInteropStatics dartInteropStatics = (() {
         return component.render();
       });
 
+  // Dart objects passed to and from the JS are passed as opaque references; see ReactDartInteropStatics.
   return ReactDartInteropStatics(
-      initComponent: allowInterop(initComponent),
-      handleGetChildContext: allowInterop(handleGetChildContext),
-      handleComponentWillMount: allowInterop(handleComponentWillMount),
-      handleComponentDidMount: allowInterop(handleComponentDidMount),
-      handleComponentWillReceiveProps: allowInterop(handleComponentWillReceiveProps),
-      handleShouldComponentUpdate: allowInterop(handleShouldComponentUpdate),
-      handleComponentWillUpdate: allowInterop(handleComponentWillUpdate),
-      handleComponentDidUpdate: allowInterop(handleComponentDidUpdate),
-      handleComponentWillUnmount: allowInterop(handleComponentWillUnmount),
-      handleRender: allowInterop(handleRender));
+    initComponent: ((
+      ReactComponent jsThis,
+      ExternalDartReference<ReactDartComponentInternal> internal,
+      InteropContextValue context,
+      ExternalDartReference<ComponentStatics> componentStatics,
+    ) =>
+        initComponent(jsThis, internal.toDartObject, context, componentStatics.toDartObject).toExternalReference).toJS,
+    handleGetChildContext: ((ExternalDartReference<Component> component) =>
+        handleGetChildContext(component.toDartObject)).toJS,
+    handleComponentWillMount: ((ExternalDartReference<Component> component) =>
+        handleComponentWillMount(component.toDartObject)).toJS,
+    handleComponentDidMount: ((ExternalDartReference<Component> component) =>
+        handleComponentDidMount(component.toDartObject)).toJS,
+    handleComponentWillReceiveProps: ((
+      ExternalDartReference<Component> component,
+      ExternalDartReference<ReactDartComponentInternal> nextInternal,
+      InteropContextValue nextContext,
+    ) =>
+        handleComponentWillReceiveProps(component.toDartObject, nextInternal.toDartObject, nextContext)).toJS,
+    handleShouldComponentUpdate: ((ExternalDartReference<Component> component, InteropContextValue nextContext) =>
+        handleShouldComponentUpdate(component.toDartObject, nextContext)).toJS,
+    handleComponentWillUpdate: ((ExternalDartReference<Component> component, InteropContextValue nextContext) =>
+        handleComponentWillUpdate(component.toDartObject, nextContext)).toJS,
+    handleComponentDidUpdate: ((
+      ExternalDartReference<Component> component,
+      ExternalDartReference<ReactDartComponentInternal> prevInternal,
+    ) =>
+        handleComponentDidUpdate(component.toDartObject, prevInternal.toDartObject)).toJS,
+    handleComponentWillUnmount: ((ExternalDartReference<Component> component) =>
+        handleComponentWillUnmount(component.toDartObject)).toJS,
+    handleRender: ((ExternalDartReference<Component> component) =>
+        jsifyReactNode(handleRender(component.toDartObject))).toJS,
+  );
 })();
 
 abstract class ReactDartInteropStatics2 {
@@ -205,7 +230,7 @@ abstract class ReactDartInteropStatics2 {
       ..state = JsBackedMap.backedBy(state);
   }
 
-  static void _updateContextWithJs(Component2 component, dynamic jsContext) {
+  static void _updateContextWithJs(Component2 component, JSAny? jsContext) {
     component.context = DartValueWrapper.unwrapIfNeeded(jsContext);
   }
 
@@ -290,7 +315,7 @@ abstract class ReactDartInteropStatics2 {
         component.componentWillUnmount();
       });
 
-  static void handleComponentDidCatch(Component2 component, dynamic error, ReactErrorInfo info) => // dartfmt
+  static void handleComponentDidCatch(Component2 component, JSAny? error, ReactErrorInfo info) => // dartfmt
       // ignore: invalid_use_of_visible_for_testing_member
       componentZone.run(() {
         // Due to the error object being passed in from ReactJS it is a javascript object that does not get dartified.
@@ -298,13 +323,13 @@ abstract class ReactDartInteropStatics2 {
         try {
           throwErrorFromJS(error);
         } catch (e, stack) {
-          info.dartStackTrace = stack;
+          info.dartStackTrace = stack.toExternalReference;
           // The Dart stack track gets lost so we manually add it to the info object for reference.
           component.componentDidCatch(e, info);
         }
       });
 
-  static JsMap? handleGetDerivedStateFromError(ComponentStatics2 componentStatics, dynamic error) => // dartfmt
+  static JsMap? handleGetDerivedStateFromError(ComponentStatics2 componentStatics, JSAny? error) => // dartfmt
       // ignore: invalid_use_of_visible_for_testing_member
       componentZone.run(() {
         // Due to the error object being passed in from ReactJS it is a javascript object that does not get dartified.
@@ -318,7 +343,7 @@ abstract class ReactDartInteropStatics2 {
         }
       });
 
-  static ReactNode handleRender(Component2 component, JsMap jsProps, JsMap jsState, dynamic jsContext) => // dartfmt
+  static ReactNode handleRender(Component2 component, JsMap jsProps, JsMap jsState, JSAny? jsContext) => // dartfmt
       // ignore: invalid_use_of_visible_for_testing_member
       componentZone.run(() {
         _updatePropsAndStateWithJs(component, jsProps, jsState);
@@ -326,16 +351,46 @@ abstract class ReactDartInteropStatics2 {
         return component.render();
       });
 
-  static final JsMap staticsForJs = jsifyAndAllowInterop({
-    'initComponent': initComponent,
-    'handleComponentDidMount': handleComponentDidMount,
-    'handleGetDerivedStateFromProps': handleGetDerivedStateFromProps,
-    'handleShouldComponentUpdate': handleShouldComponentUpdate,
-    'handleGetSnapshotBeforeUpdate': handleGetSnapshotBeforeUpdate,
-    'handleComponentDidUpdate': handleComponentDidUpdate,
-    'handleComponentWillUnmount': handleComponentWillUnmount,
-    'handleComponentDidCatch': handleComponentDidCatch,
-    'handleGetDerivedStateFromError': handleGetDerivedStateFromError,
-    'handleRender': handleRender,
-  }) as JsMap;
+  /// The JS object containing these static methods, for use by the JS component class.
+  ///
+  /// Dart objects passed to and from the JS (e.g., the [Component2] returned by [initComponent]
+  /// and passed back to the other methods) are passed as opaque [ExternalDartReference]s.
+  static final JsMap staticsForJs = JsMap()
+    ..['initComponent'] = ((ReactComponent jsThis, ExternalDartReference<ComponentStatics2> componentStatics) =>
+        initComponent(jsThis, componentStatics.toDartObject).toExternalReference).toJS
+    ..['handleComponentDidMount'] = ((ExternalDartReference<Component2> component) =>
+        handleComponentDidMount(component.toDartObject)).toJS
+    ..['handleGetDerivedStateFromProps'] = ((
+      ExternalDartReference<ComponentStatics2> componentStatics,
+      JsMap jsNextProps,
+      JsMap jsPrevState,
+    ) =>
+        handleGetDerivedStateFromProps(componentStatics.toDartObject, jsNextProps, jsPrevState)).toJS
+    ..['handleShouldComponentUpdate'] =
+        ((ExternalDartReference<Component2> component, JsMap jsNextProps, JsMap jsNextState) =>
+            handleShouldComponentUpdate(component.toDartObject, jsNextProps, jsNextState)).toJS
+    // The snapshot is only ever passed back to handleComponentDidUpdate, so it can be opaque.
+    ..['handleGetSnapshotBeforeUpdate'] =
+        ((ExternalDartReference<Component2> component, JsMap jsPrevProps, JsMap jsPrevState) =>
+            (handleGetSnapshotBeforeUpdate(component.toDartObject, jsPrevProps, jsPrevState) as Object?)
+                .toExternalReference).toJS
+    ..['handleComponentDidUpdate'] = ((
+      ExternalDartReference<Component2> component,
+      ReactComponent jsThis,
+      JsMap jsPrevProps,
+      JsMap jsPrevState,
+      ExternalDartReference<Object?> snapshot,
+    ) =>
+        handleComponentDidUpdate(component.toDartObject, jsThis, jsPrevProps, jsPrevState, snapshot.toDartObject)).toJS
+    ..['handleComponentWillUnmount'] = ((ExternalDartReference<Component2> component) =>
+        handleComponentWillUnmount(component.toDartObject)).toJS
+    ..['handleComponentDidCatch'] =
+        ((ExternalDartReference<Component2> component, JSAny? error, ReactErrorInfo info) =>
+            handleComponentDidCatch(component.toDartObject, error, info)).toJS
+    ..['handleGetDerivedStateFromError'] =
+        ((ExternalDartReference<ComponentStatics2> componentStatics, JSAny? error) =>
+            handleGetDerivedStateFromError(componentStatics.toDartObject, error)).toJS
+    ..['handleRender'] =
+        ((ExternalDartReference<Component2> component, JsMap jsProps, JsMap jsState, JSAny? jsContext) =>
+            jsifyReactNode(handleRender(component.toDartObject, jsProps, jsState, jsContext))).toJS;
 }
