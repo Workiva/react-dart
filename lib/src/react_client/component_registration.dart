@@ -1,4 +1,5 @@
 import 'dart:html';
+import 'dart:js_interop';
 
 import 'package:react/react_client/bridge.dart';
 import 'package:react/react_client/js_backed_map.dart';
@@ -65,15 +66,15 @@ ReactDartComponentFactoryProxy registerComponent(
     final componentStatics = ComponentStatics(componentFactory);
 
     final jsConfig = JsComponentConfig(
-      childContextKeys: componentInstance.childContextKeys,
-      contextKeys: componentInstance.contextKeys,
+      childContextKeys: _jsifyStrings(componentInstance.childContextKeys),
+      contextKeys: _jsifyStrings(componentInstance.contextKeys),
     );
 
     final displayName = componentInstance.displayName;
 
     /// Create the JS `ReactClass` component class
     /// with custom JS lifecycle methods.
-    final reactComponentClass = createReactDartComponentClass(dartInteropStatics, componentStatics, jsConfig)
+    final reactComponentClass = createReactDartComponentClass(dartInteropStatics, componentStatics.toExternalReference, jsConfig)
       // ignore: invalid_use_of_protected_member
       ..dartComponentVersion = ReactDartComponentVersion.component
       // This is redundant since we also set `name` below, but some code may depend on reading displayName
@@ -82,12 +83,12 @@ ReactDartComponentFactoryProxy registerComponent(
 
     // This is a work-around to display the correct name in error boundary component stacks
     // (and in the React DevTools if we weren't already setting displayName).
-    defineProperty(reactComponentClass, 'name', JsPropertyDescriptor(value: displayName));
+    defineProperty(reactComponentClass, 'name', JsPropertyDescriptor(value: displayName?.toJS));
 
     // Cache default props and store them on the ReactClass so they can be used
     // by ReactDartComponentFactoryProxy and externally.
     final defaultProps = Map.unmodifiable(componentInstance.getDefaultProps());
-    reactComponentClass.dartDefaultProps = defaultProps;
+    reactComponentClass.dartDefaultProps = defaultProps.toExternalReference;
 
     return ReactDartComponentFactoryProxy(reactComponentClass);
   } catch (e, stack) {
@@ -142,7 +143,7 @@ ReactDartComponentFactoryProxy2 registerComponent2(
     final jsConfig2 = JsComponentConfig2(
       defaultProps: defaultProps.jsObject,
       contextType: componentInstance.contextType?.jsThis,
-      skipMethods: filteredSkipMethods,
+      skipMethods: _jsifyStrings(filteredSkipMethods),
       propTypes: jsPropTypes ?? JsBackedMap().jsObject,
     );
 
@@ -151,14 +152,15 @@ ReactDartComponentFactoryProxy2 registerComponent2(
     /// Create the JS `ReactClass` component class
     /// with custom JS lifecycle methods.
     final reactComponentClass =
-        createReactDartComponentClass2(ReactDartInteropStatics2.staticsForJs, componentStatics, jsConfig2)
+        createReactDartComponentClass2(
+            ReactDartInteropStatics2.staticsForJs, componentStatics.toExternalReference, jsConfig2)
           // This is redundant since we also set `name` below, but some code may depend on reading displayName
           // so we'll leave this in place for now.
           ..displayName = displayName;
 
     // This is a work-around to display the correct name in error boundary component stacks
     // (and in the React DevTools if we weren't already setting displayName).
-    defineProperty(reactComponentClass, 'name', JsPropertyDescriptor(value: displayName));
+    defineProperty(reactComponentClass, 'name', JsPropertyDescriptor(value: displayName?.toJS));
 
     // ignore: invalid_use_of_protected_member
     reactComponentClass.dartComponentVersion = ReactDartComponentVersion.component2;
@@ -175,3 +177,5 @@ ReactDartComponentFactoryProxy2 registerComponent2(
 ReactDartFunctionComponentFactoryProxy registerFunctionComponent(DartFunctionComponent dartFunctionComponent,
         {String? displayName}) =>
     ReactDartFunctionComponentFactoryProxy(dartFunctionComponent, displayName: displayName);
+
+JSArray<JSString> _jsifyStrings(Iterable<String> strings) => strings.map((string) => string.toJS).toList().toJS;

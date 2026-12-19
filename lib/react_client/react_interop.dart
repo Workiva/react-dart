@@ -517,7 +517,12 @@ extension type ReactPortal._(JSObject _) implements JSObject {
 ///
 /// See: <https://reactjs.org/docs/glossary.html#react-components>
 extension type ReactComponent._(JSObject _) implements JSObject {
-  external Component? get dartComponent;
+  /// The Dart component instance backing this JS component, if it's a react-dart class component.
+  Component? get dartComponent => _dartComponent?.toDartObject;
+
+  // Stored by the JS component class as an opaque reference; see `ReactDartInteropStatics`.
+  @JS('dartComponent')
+  external ExternalDartReference<Component>? get _dartComponent;
   // TODO how to make this JsMap without breaking stuff?
   external InteropProps get props;
   external JSAny? get context;

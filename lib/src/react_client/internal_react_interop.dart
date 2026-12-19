@@ -29,8 +29,6 @@ import '../../react.dart' show Component, Component2, ComponentFactory;
 /// >
 /// > This will be completely removed alongside the Component class.
 @internal
-@JS()
-@anonymous
 extension type InteropContextValue._(JSObject _) implements JSObject {
   factory InteropContextValue() => InteropContextValue._(JSObject());
 }
@@ -42,7 +40,7 @@ extension type InteropContextValue._(JSObject _) implements JSObject {
 /// Offloaded to the JS to avoid dart2js interceptor lookup.
 @JS('_markChildValidated')
 @internal
-external void markChildValidated(child);
+external void markChildValidated(JSObject child);
 
 /// Mark each child in [children] as validated so that React doesn't emit key warnings.
 ///
@@ -63,7 +61,7 @@ void markChildrenValidated(List<Object?> children) {
 @JS('_createReactDartComponentClass')
 @internal
 external ReactClass createReactDartComponentClass(
-    ReactDartInteropStatics dartInteropStatics, ComponentStatics componentStatics,
+    ReactDartInteropStatics dartInteropStatics, ExternalDartReference<ComponentStatics> componentStatics,
     [JsComponentConfig? jsConfig]);
 
 /// Returns a new JS [ReactClass] for a component that uses
@@ -73,7 +71,8 @@ external ReactClass createReactDartComponentClass(
 /// See `_ReactDartInteropStatics2.staticsForJs`]` for an example implementation.
 @JS('_createReactDartComponentClass2')
 @internal
-external ReactClass createReactDartComponentClass2(JsMap dartInteropStatics, ComponentStatics2 componentStatics,
+external ReactClass createReactDartComponentClass2(
+    JsMap dartInteropStatics, ExternalDartReference<ComponentStatics2> componentStatics,
     [JsComponentConfig2? jsConfig]);
 
 /// An object that stores static methods used by all Dart components.
@@ -138,23 +137,19 @@ class ComponentStatics2 {
 /// >
 /// > This will be completely removed alongside the Component class.
 @internal
-@JS()
-@anonymous
-class JsComponentConfig {
+extension type JsComponentConfig._(JSObject _) implements JSObject {
   external factory JsComponentConfig({
-    Iterable<String>? childContextKeys,
-    Iterable<String>? contextKeys,
+    JSArray<JSString>? childContextKeys,
+    JSArray<JSString>? contextKeys,
   });
 }
 
 /// Additional configuration passed to [createReactDartComponentClass2]
 /// that needs to be directly accessible by that JS code.
 @internal
-@JS()
-@anonymous
-class JsComponentConfig2 {
+extension type JsComponentConfig2._(JSObject _) implements JSObject {
   external factory JsComponentConfig2({
-    required List<String> skipMethods,
+    required JSArray<JSString> skipMethods,
     ReactContext? contextType,
     JsMap defaultProps,
     JsMap propTypes,
