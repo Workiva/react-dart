@@ -183,7 +183,7 @@ class ReducerHook<TState, TAction, TInit> {
   final TState _state;
 
   /// The second item in the pair returned by [React.useReducer].
-  final void Function(TAction) _dispatch;
+  final JSFunction<void Function(JSAny? action)> _dispatch;
 
   ReducerHook._(this._state, this._dispatch);
 
@@ -197,7 +197,7 @@ class ReducerHook<TState, TAction, TInit> {
   /// > __Note:__ The dispatch function identity is stable and will not change on re-renders.
   ///
   /// See: <https://reactjs.org/docs/hooks-reference.html#usereducer>.
-  void dispatch(TAction action) => _dispatch(action);
+  void dispatch(TAction action) => _dispatch.callAsFunction(null, DartValueWrapper.wrapIfNeeded(action));
 }
 
 /// Initializes state of a [DartFunctionComponent] to [initialState] and creates a `dispatch` method.
@@ -238,8 +238,11 @@ class ReducerHook<TState, TAction, TInit> {
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#usereducer>.
 ReducerHook<TState, TAction, TInit> useReducer<TState, TAction, TInit>(
     TState Function(TState state, TAction action) reducer, TState initialState) {
-  final result = React.useReducer(allowInterop(reducer), initialState);
-  return ReducerHook._(result[0] as TState, result[1] as void Function(TAction));
+  final result = React.useReducer(_jsifyReducer(reducer), DartValueWrapper.wrapIfNeeded(initialState));
+  return ReducerHook._(
+    DartValueWrapper.unwrapIfNeeded(result[0]) as TState,
+    result[1]! as JSFunction<void Function(JSAny? action)>,
+  );
 }
 
 /// Initializes state of a [DartFunctionComponent] to `init(initialArg)` and creates `dispatch` method.
@@ -294,9 +297,24 @@ ReducerHook<TState, TAction, TInit> useReducer<TState, TAction, TInit>(
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#lazy-initialization>.
 ReducerHook<TState, TAction, TInit> useReducerLazy<TState, TAction, TInit>(
     TState Function(TState state, TAction action) reducer, TInit initialArg, TState Function(TInit) init) {
-  final result = React.useReducer(allowInterop(reducer), initialArg, allowInterop(init));
-  return ReducerHook._(result[0] as TState, result[1] as void Function(TAction));
+  final result = React.useReducer(
+    _jsifyReducer(reducer),
+    DartValueWrapper.wrapIfNeeded(initialArg),
+    ((JSAny? initialArg) =>
+        DartValueWrapper.wrapIfNeeded(init(DartValueWrapper.unwrapIfNeeded(initialArg) as TInit))).toJS,
+  );
+  return ReducerHook._(
+    DartValueWrapper.unwrapIfNeeded(result[0]) as TState,
+    result[1]! as JSFunction<void Function(JSAny? action)>,
+  );
 }
+
+JSFunction<JSAny? Function(JSAny? state, JSAny? action)> _jsifyReducer<TState, TAction>(
+        TState Function(TState state, TAction action) reducer) =>
+    ((JSAny? state, JSAny? action) => DartValueWrapper.wrapIfNeeded(reducer(
+          DartValueWrapper.unwrapIfNeeded(state) as TState,
+          DartValueWrapper.unwrapIfNeeded(action) as TAction,
+        ))).toJS;
 
 /// Returns a memoized version of [callback] that only changes if one of the [dependencies] has changed.
 ///
