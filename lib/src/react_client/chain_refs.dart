@@ -1,4 +1,6 @@
-import 'package:js/js_util.dart';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/src/react_client/factory_util.dart';
 
@@ -72,6 +74,8 @@ dynamic chainRefList(List<dynamic> refs) {
     for (final ref in nonNullRefs) {
       if (ref is Function) {
         ref(value);
+      } else if (ref.isA<JSFunction>()) {
+        (ref as JSFunction).callAsFunction(null, value);
       } else if (ref is Ref) {
         // ignore: invalid_use_of_protected_member
         ref.current = value;
@@ -85,7 +89,7 @@ dynamic chainRefList(List<dynamic> refs) {
   return _chainedRef;
 }
 
-void _validateChainRefsArg(dynamic ref) {
+void _validateChainRefsArg(Object? ref) {
   if (ref is Function(Never)) {
     if (isRefArgumentDefinitelyNonNullable(ref)) {
       throw AssertionError(nonNullableCallbackRefArgMessage);
@@ -94,7 +98,7 @@ void _validateChainRefsArg(dynamic ref) {
   }
 
   // Need to duck-type since `is JsRef` will return true for most JS objects.
-  if (ref is Ref || (ref is JsRef && hasProperty(ref, 'current'))) {
+  if (ref is Ref || (ref != null && ref.isA<JSObject>() && (ref as JSObject).has('current'))) {
     return;
   }
 
