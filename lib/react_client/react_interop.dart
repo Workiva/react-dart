@@ -9,6 +9,7 @@ library react_client.react_interop;
 
 import 'dart:html';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:js/js_util.dart';
 import 'package:meta/meta.dart';
@@ -371,14 +372,10 @@ abstract class ReactDartComponentVersion {
   /// Returns [ReactClass.dartComponentVersion] if [type] is the [ReactClass] for a Dart component
   /// (a react-dart [ReactElement] or [ReactComponent]), and null otherwise.
   @protected
-  static String? fromType(dynamic type) {
-    // This check doesn't do much since ReactClass is an anonymous JS object,
-    // but it lets us safely cast to ReactClass.
-    if (type is ReactClass) {
-      return type.dartComponentVersion;
-    }
-    if (type is Function) {
-      return getProperty(type, 'dartComponentVersion') as String?;
+  static String? fromType(JSAny? type) {
+    // Handles both ReactClass and JS functions
+    if (type != null && type.isA<JSObject>()) {
+      return (type as JSObject).getProperty<JSString?>('dartComponentVersion'.toJS)?.toDart;
     }
 
     return null;
