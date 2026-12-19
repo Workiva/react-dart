@@ -30,18 +30,18 @@ extension type React._(JSObject _) implements JSObject {
   external static ReactElement cloneElement(ReactElement element, [JsMap? props, ReactNode children]);
   external static ReactContext createContext([
     dynamic defaultValue,
-    int Function(dynamic currentValue, dynamic nextValue)? calculateChangedBits,
+    JSFunction<int Function(dynamic currentValue, dynamic nextValue)>? calculateChangedBits,
   ]);
   @Deprecated('For internal use only.')
   external static ReactClass createClass(ReactClassConfig reactClassConfig);
   external static ReactElement createElement(dynamic type, props, [ReactNode children]);
   external static JsRef createRef();
-  external static ReactClass forwardRef(Function(JsMap props, dynamic ref) wrapperFunction);
+  external static ReactClass forwardRef(JSFunction<Function(JsMap props, dynamic ref)> wrapperFunction);
   external static ReactClass memo(
     dynamic wrapperFunction, [
-    bool Function(JsMap prevProps, JsMap nextProps)? areEqual,
+    JSFunction<bool Function(JsMap prevProps, JsMap nextProps)>? areEqual,
   ]);
-  external static ReactClass lazy(JSPromise Function() load);
+  external static ReactClass lazy(JSFunction<JSPromise Function()> load);
 
   external static bool isValidElement(dynamic object);
 
@@ -50,16 +50,16 @@ extension type React._(JSObject _) implements JSObject {
   external static ReactClass get Fragment;
 
   external static List<dynamic> useState(dynamic value);
-  external static void useEffect(dynamic Function() sideEffect, [List<Object?>? dependencies]);
-  external static List<dynamic> useReducer(Function reducer, dynamic initialState, [Function? init]);
-  external static Function useCallback(Function callback, List<Object?> dependencies);
+  external static void useEffect(JSFunction<dynamic Function()> sideEffect, [List<Object?>? dependencies]);
+  external static List<dynamic> useReducer(JSFunction reducer, dynamic initialState, [JSFunction? init]);
+  external static JSFunction useCallback(JSFunction callback, List<Object?> dependencies);
   external static ReactContext useContext(ReactContext context);
   external static JsRef useRef([Object? initialValue]);
-  external static dynamic useMemo(dynamic Function() createFunction, [List<Object?>? dependencies]);
-  external static void useLayoutEffect(dynamic Function() sideEffect, [List<Object?>? dependencies]);
-  external static void useImperativeHandle(dynamic ref, dynamic Function() createHandle, [List<Object?>? dependencies]);
+  external static dynamic useMemo(JSFunction<dynamic Function()> createFunction, [List<Object?>? dependencies]);
+  external static void useLayoutEffect(JSFunction<dynamic Function()> sideEffect, [List<Object?>? dependencies]);
+  external static void useImperativeHandle(dynamic ref, JSFunction<dynamic Function()> createHandle, [List<Object?>? dependencies]);
   // NOTE: The use of generics on the `useDebugValue` interop will break the hook.
-  external static dynamic useDebugValue(dynamic value, [Function? format]);
+  external static dynamic useDebugValue(dynamic value, [JSFunction? format]);
 }
 
 /// Creates a [Ref] object that can be attached to a [ReactElement] via the ref prop.
@@ -261,11 +261,11 @@ ReactComponentFactoryProxy memo2(ReactComponentFactoryProxy factory,
     {bool Function(Map prevProps, Map nextProps)? areEqual}) {
   final _areEqual = areEqual == null
       ? null
-      : allowInterop((JsMap prevProps, JsMap nextProps) {
+      : ((JsMap prevProps, JsMap nextProps) {
           final dartPrevProps = JsBackedMap.backedBy(prevProps);
           final dartNextProps = JsBackedMap.backedBy(nextProps);
           return areEqual(dartPrevProps, dartNextProps);
-        });
+        }).toJS;
   final hoc = React.memo(factory.type, _areEqual);
   setProperty(hoc, 'dartComponentVersion', ReactDartComponentVersion.component2);
 
@@ -396,18 +396,18 @@ extension type ReactClassConfig._(JSObject _) implements JSObject {
   external factory ReactClassConfig({
     String? displayName,
     List? mixins,
-    Function? componentWillMount,
-    Function? componentDidMount,
-    Function? componentWillReceiveProps,
-    Function? shouldComponentUpdate,
-    Function? componentWillUpdate,
-    Function? componentDidUpdate,
-    Function? componentWillUnmount,
-    Function? getChildContext,
+    JSFunction? componentWillMount,
+    JSFunction? componentDidMount,
+    JSFunction? componentWillReceiveProps,
+    JSFunction? shouldComponentUpdate,
+    JSFunction? componentWillUpdate,
+    JSFunction? componentDidUpdate,
+    JSFunction? componentWillUnmount,
+    JSFunction? getChildContext,
     Map<String, dynamic>? childContextTypes,
-    Function? getDefaultProps,
-    Function? getInitialState,
-    Function? render,
+    JSFunction? getDefaultProps,
+    JSFunction? getInitialState,
+    JSFunction? render,
   });
 
   /// The `displayName` string is used in debugging messages.
@@ -485,8 +485,8 @@ extension type ReactComponent._(JSObject _) implements JSObject {
   external JsMap? get state;
   external set state(JsMap? value);
   external get refs;
-  external void setState(state, [callback]);
-  external void forceUpdate([callback]);
+  external void setState(state, [JSFunction? callback]);
+  external void forceUpdate([JSFunction? callback]);
 }
 
 // ----------------------------------------------------------------------------
