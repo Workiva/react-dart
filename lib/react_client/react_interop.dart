@@ -51,9 +51,17 @@ extension type React._(JSObject _) implements JSObject {
   external static ReactClass get Suspense;
   external static ReactClass get Fragment;
 
-  external static JSArray useState(JSAny? value);
+  external static JsStateHookResult useState(ExternalDartReference<Object?> initialValue);
+  @JS('useState')
+  external static JsStateHookResult useStateLazy(JSFunction<ExternalDartReference<Object?> Function()> init);
   external static void useEffect(JSFunction<JSAny? Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
-  external static JSArray useReducer(JSFunction reducer, JSAny? initialState, [JSFunction? init]);
+  external static JsReducerHookResult useReducer(JSFunction<JsHookReducer> reducer, ExternalDartReference<Object?> initialState);
+  @JS('useReducer')
+  external static JsReducerHookResult useReducerLazy(
+    JSFunction<JsHookReducer> reducer,
+    ExternalDartReference<Object?> initialArg,
+    JSFunction<ExternalDartReference<Object?> Function(ExternalDartReference<Object?> initialArg)> init,
+  );
   external static JSFunction<T> useCallback<T extends Function>(JSFunction<T> callback, JSArray<JSAny?> dependencies);
   external static ReactContext useContext(ReactContext context);
   external static JsRef useRef([JSAny? initialValue]);
@@ -65,6 +73,36 @@ extension type React._(JSObject _) implements JSObject {
   external static void useImperativeHandle(JSAny? ref, JSFunction<JSAny? Function()> createHandle, [JSArray<JSAny?>? dependencies]);
   // NOTE: The use of generics on the `useDebugValue` interop will break the hook.
   external static JSAny? useDebugValue(JSAny? value, [JSFunction? format]);
+}
+
+/// A reducer function passed to [React.useReducer], which operates on opaque references to Dart values.
+typedef JsHookReducer = ExternalDartReference<Object?> Function(
+    ExternalDartReference<Object?> state, ExternalDartReference<Object?> action);
+
+/// The `[state, setState]` pair returned by [React.useState].
+///
+/// The setter accepts either a new state value or an updater function. Since Dart doesn't have type unions,
+/// it's exposed as separate members for each, which call the setter (the second item in the pair) directly.
+extension type JsStateHookResult._(JSArray<JSAny?> _) implements JSArray<JSAny?> {
+  @JS('0')
+  external ExternalDartReference<Object?> get state;
+
+  @JS('1')
+  external void setState(ExternalDartReference<Object?> value);
+
+  @JS('1')
+  external void setStateWithUpdater(
+      JSFunction<ExternalDartReference<Object?> Function(ExternalDartReference<Object?> oldValue)> updater);
+}
+
+/// The `[state, dispatch]` pair returned by [React.useReducer].
+extension type JsReducerHookResult._(JSArray<JSAny?> _) implements JSArray<JSAny?> {
+  @JS('0')
+  external ExternalDartReference<Object?> get state;
+
+  /// Calls the dispatch function (the second item in the pair) with [action].
+  @JS('1')
+  external void dispatch(ExternalDartReference<Object?> action);
 }
 
 /// Creates a [Ref] object that can be attached to a [ReactElement] via the ref prop.

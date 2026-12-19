@@ -86,6 +86,22 @@ class DartValueWrapper {
     };
   }
 
+  /// Converts [value] to an opaque reference that React can store and pass back unchanged (e.g., hook state).
+  ///
+  /// Functions are wrapped, since React calls functions it receives in some of those places
+  /// (e.g., as state initializers and updaters), and some compilers represent Dart functions as JS functions.
+  ///
+  /// Gotcha: a new wrapper is created each time, so wrapped functions won't be identical to React
+  /// (e.g., setting state to the same function will still rerender).
+  static ExternalDartReference<Object?> wrapAsExternalReference(Object? value) =>
+      (value is Function ? DartValueWrapper._(value) : value).toExternalReference;
+
+  /// Converts a reference created by [wrapAsExternalReference] back to its Dart value.
+  static Object? unwrapExternalReference(ExternalDartReference<Object?> reference) {
+    final value = reference.toDartObject;
+    return value is DartValueWrapper ? value.value : value;
+  }
+
   static dynamic unwrapIfNeeded(JSAny? value) {
     if (value == null) return null;
 

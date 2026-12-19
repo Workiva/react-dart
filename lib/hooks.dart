@@ -8,15 +8,6 @@ import 'package:react/react.dart';
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/src/react_client/private_utils.dart';
 
-/// A setter function returned as the second item in the result of a JS useState call,
-/// which accepts either a value or an updater function.
-///
-/// If Dart had type unions, the typing would be: `void Function(T|(T Function(T)) valueOrUpdater)`
-///
-/// We could make this generic, but the generic value wouldn't be used at all since the argument
-/// can only be expressed as `dynamic`.
-typedef _JsStateHookSetter/*<T>*/ = void Function(JSAny? /*T|(T Function(T))*/ valueOrUpdater);
-
 /// The return value of [useState].
 ///
 /// The current value of the state is available via [value] and
@@ -33,10 +24,12 @@ class StateHook<T> {
   /// The first item of the pair returned by [React.useState].
   final T _value;
 
-  /// The second item in the pair returned by [React.useState].
-  final JSFunction<_JsStateHookSetter> _setValue;
+  /// The pair returned by [React.useState], used to call its setter.
+  final JsStateHookResult _jsStateHook;
 
-  StateHook._(this._value, this._setValue);
+  StateHook._(JsStateHookResult jsStateHook)
+      : _jsStateHook = jsStateHook,
+        _value = DartValueWrapper.unwrapExternalReference(jsStateHook.state) as T;
 
   /// The current value of the state.
   ///
@@ -46,14 +39,16 @@ class StateHook<T> {
   /// Updates [value] to [newValue].
   ///
   /// See: <https://reactjs.org/docs/hooks-state.html#updating-state>.
-  void set(T newValue) => _setValue.callAsFunction(null, DartValueWrapper.wrapIfNeeded(newValue));
+  void set(T newValue) => _jsStateHook.setState(DartValueWrapper.wrapAsExternalReference(newValue));
 
   /// Updates [value] to the return value of [computeNewValue].
   ///
   /// See: <https://reactjs.org/docs/hooks-reference.html#functional-updates>.
-  void setWithUpdater(T Function(T oldValue) computeNewValue) => _setValue.callAsFunction(null, ((JSAny? oldValue) {
-    return DartValueWrapper.wrapIfNeeded(computeNewValue(DartValueWrapper.unwrapIfNeeded(oldValue)));
-  }).toJS);
+  void setWithUpdater(T Function(T oldValue) computeNewValue) =>
+      _jsStateHook.setStateWithUpdater(((ExternalDartReference<Object?> oldValue) {
+        return DartValueWrapper.wrapAsExternalReference(
+            computeNewValue(DartValueWrapper.unwrapExternalReference(oldValue) as T));
+      }).toJS);
 }
 
 /// Adds local state to a [DartFunctionComponent]
@@ -78,13 +73,8 @@ class StateHook<T> {
 /// ```
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-state.html>.
-StateHook<T> useState<T>(T initialValue) {
-  final result = React.useState(DartValueWrapper.wrapIfNeeded(initialValue));
-  return StateHook._(
-    DartValueWrapper.unwrapIfNeeded(result[0]) as T,
-    result[1]! as JSFunction<_JsStateHookSetter>,
-  );
-}
+StateHook<T> useState<T>(T initialValue) =>
+    StateHook._(React.useState(DartValueWrapper.wrapAsExternalReference(initialValue)));
 
 /// Adds local state to a [DartFunctionComponent]
 /// by returning a [StateHook] with [StateHook.value] initialized to the return value of [init].
@@ -107,13 +97,8 @@ StateHook<T> useState<T>(T initialValue) {
 /// ```
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#lazy-initial-state>.
-StateHook<T> useStateLazy<T>(T Function() init) {
-  final result = React.useState((() => DartValueWrapper.wrapIfNeeded(init())).toJS);
-  return StateHook._(
-    DartValueWrapper.unwrapIfNeeded(result[0]) as T,
-    result[1]! as JSFunction<_JsStateHookSetter>,
-  );
-}
+StateHook<T> useStateLazy<T>(T Function() init) =>
+    StateHook._(React.useStateLazy((() => DartValueWrapper.wrapAsExternalReference(init())).toJS));
 
 /// Runs [sideEffect] after every completed render of a [DartFunctionComponent].
 ///
@@ -182,10 +167,12 @@ class ReducerHook<TState, TAction, TInit> {
   /// The first item of the pair returned by [React.useReducer].
   final TState _state;
 
-  /// The second item in the pair returned by [React.useReducer].
-  final JSFunction<void Function(JSAny? action)> _dispatch;
+  /// The pair returned by [React.useReducer], used to call its dispatch function.
+  final JsReducerHookResult _jsReducerHook;
 
-  ReducerHook._(this._state, this._dispatch);
+  ReducerHook._(JsReducerHookResult jsReducerHook)
+      : _jsReducerHook = jsReducerHook,
+        _state = DartValueWrapper.unwrapExternalReference(jsReducerHook.state) as TState;
 
   /// The current state map of the component.
   ///
@@ -197,7 +184,7 @@ class ReducerHook<TState, TAction, TInit> {
   /// > __Note:__ The dispatch function identity is stable and will not change on re-renders.
   ///
   /// See: <https://reactjs.org/docs/hooks-reference.html#usereducer>.
-  void dispatch(TAction action) => _dispatch.callAsFunction(null, DartValueWrapper.wrapIfNeeded(action));
+  void dispatch(TAction action) => _jsReducerHook.dispatch(DartValueWrapper.wrapAsExternalReference(action));
 }
 
 /// Initializes state of a [DartFunctionComponent] to [initialState] and creates a `dispatch` method.
@@ -238,11 +225,7 @@ class ReducerHook<TState, TAction, TInit> {
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#usereducer>.
 ReducerHook<TState, TAction, TInit> useReducer<TState, TAction, TInit>(
     TState Function(TState state, TAction action) reducer, TState initialState) {
-  final result = React.useReducer(_jsifyReducer(reducer), DartValueWrapper.wrapIfNeeded(initialState));
-  return ReducerHook._(
-    DartValueWrapper.unwrapIfNeeded(result[0]) as TState,
-    result[1]! as JSFunction<void Function(JSAny? action)>,
-  );
+  return ReducerHook._(React.useReducer(_jsifyReducer(reducer), DartValueWrapper.wrapAsExternalReference(initialState)));
 }
 
 /// Initializes state of a [DartFunctionComponent] to `init(initialArg)` and creates `dispatch` method.
@@ -297,23 +280,19 @@ ReducerHook<TState, TAction, TInit> useReducer<TState, TAction, TInit>(
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#lazy-initialization>.
 ReducerHook<TState, TAction, TInit> useReducerLazy<TState, TAction, TInit>(
     TState Function(TState state, TAction action) reducer, TInit initialArg, TState Function(TInit) init) {
-  final result = React.useReducer(
+  return ReducerHook._(React.useReducerLazy(
     _jsifyReducer(reducer),
-    DartValueWrapper.wrapIfNeeded(initialArg),
-    ((JSAny? initialArg) =>
-        DartValueWrapper.wrapIfNeeded(init(DartValueWrapper.unwrapIfNeeded(initialArg) as TInit))).toJS,
-  );
-  return ReducerHook._(
-    DartValueWrapper.unwrapIfNeeded(result[0]) as TState,
-    result[1]! as JSFunction<void Function(JSAny? action)>,
-  );
+    DartValueWrapper.wrapAsExternalReference(initialArg),
+    ((ExternalDartReference<Object?> initialArg) => DartValueWrapper.wrapAsExternalReference(
+        init(DartValueWrapper.unwrapExternalReference(initialArg) as TInit))).toJS,
+  ));
 }
 
-JSFunction<JSAny? Function(JSAny? state, JSAny? action)> _jsifyReducer<TState, TAction>(
-        TState Function(TState state, TAction action) reducer) =>
-    ((JSAny? state, JSAny? action) => DartValueWrapper.wrapIfNeeded(reducer(
-          DartValueWrapper.unwrapIfNeeded(state) as TState,
-          DartValueWrapper.unwrapIfNeeded(action) as TAction,
+JSFunction<JsHookReducer> _jsifyReducer<TState, TAction>(TState Function(TState state, TAction action) reducer) =>
+    ((ExternalDartReference<Object?> state, ExternalDartReference<Object?> action) =>
+        DartValueWrapper.wrapAsExternalReference(reducer(
+          DartValueWrapper.unwrapExternalReference(state) as TState,
+          DartValueWrapper.unwrapExternalReference(action) as TAction,
         ))).toJS;
 
 /// Returns a memoized version of [callback] that only changes if one of the [dependencies] has changed.
