@@ -23,3 +23,4 @@ linter:
     overridden_fields: false
     type_annotate_public_apis: false
     unnecessary_lambdas: false
+    invalid_runtime_check_with_js_interop_types: true
