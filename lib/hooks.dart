@@ -46,12 +46,12 @@ class StateHook<T> {
   /// Updates [value] to [newValue].
   ///
   /// See: <https://reactjs.org/docs/hooks-state.html#updating-state>.
-  void set(T newValue) => _setValue.callAsFunction(DartValueWrapper.wrapIfNeeded(newValue));
+  void set(T newValue) => _setValue.callAsFunction(null, DartValueWrapper.wrapIfNeeded(newValue));
 
   /// Updates [value] to the return value of [computeNewValue].
   ///
   /// See: <https://reactjs.org/docs/hooks-reference.html#functional-updates>.
-  void setWithUpdater(T Function(T oldValue) computeNewValue) => _setValue.callAsFunction(((JSAny? oldValue) {
+  void setWithUpdater(T Function(T oldValue) computeNewValue) => _setValue.callAsFunction(null, ((JSAny? oldValue) {
     return DartValueWrapper.wrapIfNeeded(computeNewValue(DartValueWrapper.unwrapIfNeeded(oldValue)));
   }).toJS);
 }
