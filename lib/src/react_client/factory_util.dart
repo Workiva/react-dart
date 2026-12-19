@@ -1,6 +1,8 @@
 @JS()
 library react_client_factory_utils;
 
+import 'dart:js_interop';
+
 import 'package:js/js.dart';
 
 import 'package:react/react_client/component_factory.dart';
@@ -55,15 +57,15 @@ void convertRefValue2(
       // ignore: prefer_void_to_null
     } else if (ref is Function(Never) && convertCallbackRefValue) {
       assert(!isRefArgumentDefinitelyNonNullable(ref), nonNullableCallbackRefArgMessage);
-      args[refKey] = allowInterop((dynamic instance) {
+      args[refKey] = (JSAny? instance) {
         // Call as dynamic to perform dynamic dispatch, since we can't cast to _CallbackRef<dynamic>,
         // and since calling with non-null values will fail at runtime due to the _CallbackRef<Null> typing.
-        if (instance is ReactComponent && instance.dartComponent != null) {
+        if (instance != null && instance.isA<JSObject>() && (instance as ReactComponent).dartComponent != null) {
           return (ref as dynamic)(instance.dartComponent);
         }
 
         return (ref as dynamic)(instance);
-      });
+      }.toJS;
     }
   }
 }
@@ -99,7 +101,7 @@ bool isRefArgumentDefinitelyNonNullable(Function(Never) callbackRef) {
 /// - `[]` if there are no args and [shouldAlwaysBeList] is true
 /// - the single child if only one was specified
 /// - otherwise, the same list of args, will all top-level children validated
-ReactNode generateChildren(List childrenArgs, {bool shouldAlwaysBeList = false}) {
+JSAny? generateChildren(List childrenArgs, {bool shouldAlwaysBeList = false}) {
   var children;
 
   if (childrenArgs.isEmpty) {
@@ -125,7 +127,24 @@ ReactNode generateChildren(List childrenArgs, {bool shouldAlwaysBeList = false})
     markChildrenValidated(children);
   }
 
-  return children;
+  return jsifyReactNode(children);
+}
+
+JSAny? jsifyReactNode(Object? object) {
+  if (object == null) return jsNull;
+
+  // E.g., ReactElement
+  if (object.isA<JSAny>()) return object as JSAny;
+
+  return switch (object) {
+    String() => object.toJS,
+    num() => object.toJS,
+    bool() => object.toJS,
+    List<ReactElement>() => object.toJS,
+    List() => object.map(jsifyReactNode).toList().toJS,
+    // Unsupported objects.
+    _ => object.toJSBox,
+  };
 }
 
 /// Converts [props] into a [JsMap] that can be utilized with `React.createElement()`.

@@ -22,7 +22,7 @@ export 'package:react/src/react_client/factory_util.dart' show generateJsProps;
 /// a non-growable [List], but this may be updated in the future to support
 /// advanced nesting and other kinds of children.
 ReactNode listifyChildren(ReactNode children) {
-  if (React.isValidElement(children)) {
+  if (children != null && children.isA<JSObject>() && React.isValidElement(children as JSObject)) {
     // Short-circuit if we're dealing with a ReactElement to avoid the dart2js
     // interceptor lookup involved in Dart type-checking.
     return children;
@@ -61,25 +61,6 @@ Map unconvertJsProps(/* ReactElement|ReactComponent */ instance) {
   return props;
 }
 
-JSAny? _jsifyRenderReturnResult(Object? object) {
-  if (object == null) return jsNull;
-
-  // E.g., ReactElement
-  if (object.isA<JSAny>()) return object as JSAny;
-
-  return switch (object) {
-    String() => object.toJS,
-    num() => object.toJS,
-    bool() => object.toJS,
-    List<ReactElement>() => object.toJS,
-    List<List<ReactElement>>() => object.map((o) => o.toJS).toList().toJS,
-    // FIXME this is a weird case
-    List() => object.jsify(),
-    // Unsupported objects.
-    _ => object.toJSBox,
-  };
-}
-
 /// Shared component factory proxy [build] method for components that utilize [JsBackedMap]s.
 mixin JsBackedMapComponentFactoryMixin on ReactComponentFactoryProxy {
   @override
@@ -103,7 +84,7 @@ class ReactDartComponentFactoryProxy<TComponent extends Component> extends React
   /// into [generateExtendedJsProps] upon [ReactElement] creation.
   final Map defaultProps;
 
-  ReactDartComponentFactoryProxy(this.reactClass) : defaultProps = reactClass.dartDefaultProps!;
+  ReactDartComponentFactoryProxy(this.reactClass) : defaultProps = reactClass.dartDefaultProps!.toDartObject;
 
   @override
   ReactClass get type => reactClass;
@@ -113,7 +94,7 @@ class ReactDartComponentFactoryProxy<TComponent extends Component> extends React
     var children = convertArgsToChildren(childrenArgs);
     children = listifyChildren(children);
 
-    return React.createElement(type, generateExtendedJsProps(props, children, defaultProps: defaultProps), children);
+    return React.createElement(type, generateExtendedJsProps(props, children, defaultProps: defaultProps), jsifyReactNode(children));
   }
 
   /// Returns a JavaScript version of the specified [props], preprocessed for consumption by ReactJS and prepared for
@@ -140,7 +121,7 @@ class ReactDartComponentFactoryProxy<TComponent extends Component> extends React
 
     final internal = ReactDartComponentInternal(extendedProps);
 
-    final interopProps = InteropProps(internal: internal);
+    final interopProps = InteropProps(internal: internal.toExternalReference);
 
     // Don't pass a key into InteropProps if one isn't defined, so that the value will
     // be `undefined` in the JS, which is ignored by React, whereas `null` isn't.
@@ -314,7 +295,7 @@ class ReactDomComponentFactoryProxy extends ReactComponentFactoryProxy {
   ReactElement build(Map props, [List<ReactNode> childrenArgs = const []]) {
     final children = generateChildren(childrenArgs);
     final convertedProps = generateJsProps(props, convertCallbackRefValue: false, wrapWithJsify: true);
-    return React.createElement(type, convertedProps, children);
+    return React.createElement(type.toJS, convertedProps, children);
   }
 
   /// Performs special handling of certain props for consumption by ReactJS DOM components.
@@ -368,7 +349,7 @@ JSFunction<JsFunctionComponent> _wrapFunctionComponent(DartFunctionComponent dar
   // See: https://github.com/dart-lang/sdk/issues/27485
   JSAny? jsFunctionComponent(JsMap jsProps, [JsMap? _legacyContext]) =>
       // ignore: invalid_use_of_visible_for_testing_member
-      componentZone.run(() => _jsifyRenderReturnResult(dartFunctionComponent(JsBackedMap.backedBy(jsProps))));
+      componentZone.run(() => jsifyReactNode(dartFunctionComponent(JsBackedMap.backedBy(jsProps))));
   final interopFunction = jsFunctionComponent.toJS;
   if (displayName != null) {
     // This is a work-around to display the correct name in the React DevTools and error boundary component stacks.
@@ -394,7 +375,7 @@ ReactClass _wrapForwardRefFunctionComponent(DartForwardRefFunctionComponent dart
   // See: https://github.com/dart-lang/sdk/issues/27485
   jsFunctionComponent(JsMap props, dynamic ref) =>
       // ignore: invalid_use_of_visible_for_testing_member
-      componentZone.run(() => _jsifyRenderReturnResult(dartFunctionComponent(JsBackedMap.backedBy(props), ref)));
+      componentZone.run(() => jsifyReactNode(dartFunctionComponent(JsBackedMap.backedBy(props), ref)));
 
   final interopFunction = jsFunctionComponent.toJS;
   if (displayName != null) {

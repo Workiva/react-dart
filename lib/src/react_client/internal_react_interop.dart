@@ -12,7 +12,7 @@ import 'package:meta/meta.dart';
 import 'package:react/react_client/bridge.dart';
 import 'package:react/react_client/js_backed_map.dart';
 import 'package:react/react_client/react_interop.dart'
-    show React, ReactClass, ReactComponent, ReactDartComponentInternal;
+    show React, ReactClass, ReactComponent, ReactDartComponentInternal, ReactContext;
 import 'package:react/src/typedefs.dart';
 
 import '../../react.dart' show Component, Component2, ComponentFactory;
@@ -50,10 +50,10 @@ external void markChildValidated(child);
 ///
 /// ___Only for use with variadic children.___
 @internal
-void markChildrenValidated(List<dynamic> children) {
+void markChildrenValidated(List<Object?> children) {
   for (final child in children) {
     // Use `isValidElement` since `is ReactElement` doesn't behave as expected.
-    if (React.isValidElement(child)) {
+    if (child != null && child.isA<JSObject>() && React.isValidElement(child as JSObject)) {
       markChildValidated(child);
     }
   }
@@ -167,7 +167,7 @@ class JsComponentConfig {
 class JsComponentConfig2 {
   external factory JsComponentConfig2({
     required List<String> skipMethods,
-    dynamic contextType,
+    ReactContext? contextType,
     JsMap defaultProps,
     JsMap propTypes,
   });

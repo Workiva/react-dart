@@ -4,6 +4,7 @@
 library react.test.util;
 
 import 'dart:html';
+import 'dart:js_interop';
 
 import 'package:js/js.dart';
 import 'package:react/react.dart' as react;
@@ -14,7 +15,7 @@ import 'package:react/react_test_utils.dart' as rtu;
 import 'package:react/src/react_client/factory_util.dart';
 import 'package:test/test.dart';
 
-Map getProps(dynamic elementOrComponent) {
+Map getProps(JSObject elementOrComponent) {
   InteropProps props;
   if (React.isValidElement(elementOrComponent)) {
     props = (elementOrComponent as ReactElement).props;
