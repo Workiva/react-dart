@@ -164,7 +164,7 @@ void useEffect(dynamic Function() sideEffect, [List<Object?>? dependencies]) {
     return jsUndefined;
   }.toJS;
 
-  return React.useEffect(wrappedSideEffect, );
+  return React.useEffect(wrappedSideEffect, _jsifyDependencies(dependencies));
 }
 
 /// The return value of [useReducer].
