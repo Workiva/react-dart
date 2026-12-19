@@ -27,39 +27,39 @@ typedef ReactJsComponentFactory = ReactElement Function(dynamic props, dynamic c
 
 extension type React._(JSObject _) implements JSObject {
   external static String get version;
-  external static ReactElement cloneElement(ReactElement element, [JsMap? props, ReactNode children]);
+  external static ReactElement cloneElement(ReactElement element, [JsMap? props, JSAny? children]);
   external static ReactContext createContext([
-    dynamic defaultValue,
+    JSAny? defaultValue,
     JSFunction<int Function(dynamic currentValue, dynamic nextValue)>? calculateChangedBits,
   ]);
   @Deprecated('For internal use only.')
   external static ReactClass createClass(ReactClassConfig reactClassConfig);
-  external static ReactElement createElement(dynamic type, props, [ReactNode children]);
+  external static ReactElement createElement(JSAny type, JsMap? props, [JSAny? children]);
   external static JsRef createRef();
   external static ReactClass forwardRef(JSFunction<Function(JsMap props, dynamic ref)> wrapperFunction);
   external static ReactClass memo(
-    dynamic wrapperFunction, [
+    JSAny wrapperFunction, [
     JSFunction<bool Function(JsMap prevProps, JsMap nextProps)>? areEqual,
   ]);
   external static ReactClass lazy(JSFunction<JSPromise Function()> load);
 
-  external static bool isValidElement(dynamic object);
+  external static bool isValidElement(JSAny? object);
 
   external static ReactClass get StrictMode;
   external static ReactClass get Suspense;
   external static ReactClass get Fragment;
 
-  external static List<dynamic> useState(dynamic value);
-  external static void useEffect(JSFunction<dynamic Function()> sideEffect, [List<Object?>? dependencies]);
-  external static List<dynamic> useReducer(JSFunction reducer, dynamic initialState, [JSFunction? init]);
-  external static JSFunction useCallback(JSFunction callback, List<Object?> dependencies);
+  external static List<dynamic> useState(JSAny? value);
+  external static void useEffect(JSFunction<dynamic Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
+  external static List<dynamic> useReducer(JSFunction reducer, JSAny? initialState, [JSFunction? init]);
+  external static JSFunction useCallback(JSFunction callback, JSArray<JSAny?> dependencies);
   external static ReactContext useContext(ReactContext context);
-  external static JsRef useRef([Object? initialValue]);
-  external static dynamic useMemo(JSFunction<dynamic Function()> createFunction, [List<Object?>? dependencies]);
-  external static void useLayoutEffect(JSFunction<dynamic Function()> sideEffect, [List<Object?>? dependencies]);
-  external static void useImperativeHandle(dynamic ref, JSFunction<dynamic Function()> createHandle, [List<Object?>? dependencies]);
+  external static JsRef useRef([JSAny? initialValue]);
+  external static dynamic useMemo(JSFunction<dynamic Function()> createFunction, [JSArray<JSAny?>? dependencies]);
+  external static void useLayoutEffect(JSFunction<dynamic Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
+  external static void useImperativeHandle(JSAny? ref, JSFunction<dynamic Function()> createHandle, [JSArray<JSAny?>? dependencies]);
   // NOTE: The use of generics on the `useDebugValue` interop will break the hook.
-  external static dynamic useDebugValue(dynamic value, [JSFunction? format]);
+  external static dynamic useDebugValue(JSAny? value, [JSFunction? format]);
 }
 
 /// Creates a [Ref] object that can be attached to a [ReactElement] via the ref prop.
@@ -128,8 +128,8 @@ class Ref<T> {
 /// Dart factories will automatically unwrap [Ref] objects to this JS representation,
 /// so using this class directly shouldn't be necessary.
 extension type JsRef._(JSObject _) implements JSObject {
-  external dynamic get current;
-  external set current(dynamic value);
+  external JSAny? get current;
+  external set current(JSAny? value);
 }
 
 /// Automatically passes a [Ref] through a component to one of its children.
@@ -337,9 +337,9 @@ extension type ReactClass._(JSObject _) implements JSObject {
   /// For use in `ReactDartComponentFactoryProxy` when creating new [ReactElement]s,
   /// or for external use involving inspection of Dart prop defaults.
   @Deprecated('Only used with the deprecated Component base class and not Component2.')
-  external Map? get dartDefaultProps;
+  external ExternalDartReference<Map>? get dartDefaultProps;
   @Deprecated('Only used with the deprecated Component base class and not Component2.')
-  external set dartDefaultProps(Map? value);
+  external set dartDefaultProps(ExternalDartReference<Map>? value);
 
   /// A string to distinguish between different Dart component implementations / base classes.
   ///
@@ -395,7 +395,7 @@ abstract class ReactDartComponentVersion {
 extension type ReactClassConfig._(JSObject _) implements JSObject {
   external factory ReactClassConfig({
     String? displayName,
-    List? mixins,
+    JSArray? mixins,
     JSFunction? componentWillMount,
     JSFunction? componentDidMount,
     JSFunction? componentWillReceiveProps,
@@ -404,7 +404,7 @@ extension type ReactClassConfig._(JSObject _) implements JSObject {
     JSFunction? componentDidUpdate,
     JSFunction? componentWillUnmount,
     JSFunction? getChildContext,
-    Map<String, dynamic>? childContextTypes,
+    ExternalDartReference<Map<String, dynamic>>? childContextTypes,
     JSFunction? getDefaultProps,
     JSFunction? getInitialState,
     JSFunction? render,
@@ -485,7 +485,7 @@ extension type ReactComponent._(JSObject _) implements JSObject {
   external JsMap? get state;
   external set state(JsMap? value);
   external get refs;
-  external void setState(state, [JSFunction? callback]);
+  external void setState(JSAny? state, [JSFunction? callback]);
   external void forceUpdate([JSFunction? callback]);
 }
 
@@ -516,17 +516,17 @@ extension type InteropProps._(JsMap _) implements JsMap {
   @Deprecated('Only used with the deprecated Component base class and not Component2,'
       ' which stores props as properties on this object.')
   external ReactDartComponentInternal get internal;
-  external dynamic /*?*/ get key;
-  external dynamic /*?*/ get ref;
+  external JSAny? get key;
+  external JSAny? get ref;
 
-  external set key(dynamic /*?*/ value);
-  external set ref(dynamic /*?*/ value);
+  external set key(JSAny? value);
+  external set ref(JSAny? value);
 
   @Deprecated('For internal use only. Only used with the deprecated Component base class and not Component2.')
   external factory InteropProps({
-    ReactDartComponentInternal? internal,
+    ExternalDartReference<ReactDartComponentInternal>? internal,
     String? key,
-    Object? ref,
+    JSAny? ref,
   });
 }
 
@@ -566,7 +566,7 @@ external JSAny? get jsUndefined;
 /// Throws the error passed to it from Javascript.
 /// This allows us to catch the error in dart which re-dartifies the js errors/exceptions.
 @JS('_throwErrorFromJS')
-external Never throwErrorFromJS(error);
+external Never throwErrorFromJS(JSAny? error);
 
 @JS('React.__isDevelopment')
 external bool get _inReactDevMode;
@@ -592,6 +592,6 @@ extension type ReactErrorInfo._(JSObject _) implements JSObject {
   external set componentStack(String value);
 
   /// The dart stack trace associated with this error.
-  external StackTrace get dartStackTrace;
-  external set dartStackTrace(StackTrace value);
+  external ExternalDartReference<StackTrace> get dartStackTrace;
+  external set dartStackTrace(ExternalDartReference<StackTrace> value);
 }
