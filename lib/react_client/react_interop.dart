@@ -10,7 +10,6 @@ library react_client.react_interop;
 import 'dart:html';
 import 'dart:js_interop';
 
-import 'package:js/js.dart';
 import 'package:js/js_util.dart';
 import 'package:meta/meta.dart';
 import 'package:react/hooks.dart';
@@ -26,8 +25,7 @@ typedef ReactJsComponentFactory = ReactElement Function(dynamic props, dynamic c
 //   Top-level API
 // ----------------------------------------------------------------------------
 
-@JS()
-abstract class React {
+extension type React._(JSObject _) implements JSObject {
   external static String get version;
   external static ReactElement cloneElement(ReactElement element, [JsMap? props, ReactNode children]);
   external static ReactContext createContext([
@@ -129,9 +127,7 @@ class Ref<T> {
 ///
 /// Dart factories will automatically unwrap [Ref] objects to this JS representation,
 /// so using this class directly shouldn't be necessary.
-@JS()
-@anonymous
-class JsRef {
+extension type JsRef._(JSObject _) implements JSObject {
   external dynamic get current;
   external set current(dynamic value);
 }
@@ -292,7 +288,7 @@ abstract class ReactDom {
 }
 
 @JS('ReactDOMServer')
-abstract class ReactDomServer {
+extension type ReactDomServer._(JSObject _) implements JSObject {
   external static String renderToString(ReactElement component);
   external static String renderToStaticMarkup(ReactElement component);
 }
@@ -302,7 +298,7 @@ abstract class ReactDomServer {
 /// See: <https://reactjs.org/docs/typechecking-with-proptypes.html>
 /// See: <https://www.npmjs.com/package/prop-types>
 @JS('React.PropTypes')
-abstract class PropTypes {
+extension type PropTypes._(JSObject _) implements JSObject {
   /// PropTypes.checkPropTypes(...) only console.error(...)s a given message once.
   /// To reset the cache while testing call PropTypes.resetWarningCache()
   ///
@@ -320,9 +316,7 @@ abstract class PropTypes {
 /// by a component factory or by [React.createElement].
 ///
 /// See: <https://reactjs.org/docs/react-api.html#components>
-@JS()
-@anonymous
-class ReactClass {
+extension type ReactClass._(JSObject _) implements JSObject {
   /// The cached, unmodifiable copy of [Component2.defaultProps] computed in
   /// [registerComponent2].
   ///
@@ -398,9 +392,7 @@ abstract class ReactDartComponentVersion {
 /// >
 /// > Will be removed alongside [React.createClass].
 @Deprecated('For internal use only.')
-@JS()
-@anonymous
-class ReactClassConfig {
+extension type ReactClassConfig._(JSObject _) implements JSObject {
   external factory ReactClassConfig({
     String? displayName,
     List? mixins,
@@ -442,8 +434,6 @@ class ReactClassConfig {
 ///
 /// See <https://reactjs.org/docs/glossary.html#elements>
 /// and <https://reactjs.org/docs/glossary.html#components>.
-@JS()
-@anonymous
 extension type ReactElement._(JSObject _) implements JSObject {
   /// The type of this element.
   ///
@@ -479,9 +469,7 @@ extension type ReactElement._(JSObject _) implements JSObject {
 /// While closely related, portals are not [ReactElement]s.
 ///
 /// See: <https://reactjs.org/docs/portals.html>
-@JS()
-@anonymous
-class ReactPortal {
+extension type ReactPortal._(JSObject _) implements JSObject {
   external dynamic /* ReactNodeList */ get children;
   external dynamic get containerInfo;
 }
@@ -489,9 +477,7 @@ class ReactPortal {
 /// The JavaScript component instance, which backs each react-dart [Component].
 ///
 /// See: <https://reactjs.org/docs/glossary.html#react-components>
-@JS()
-@anonymous
-class ReactComponent {
+extension type ReactComponent._(JSObject _) implements JSObject {
   external Component? get dartComponent;
   // TODO how to make this JsMap without breaking stuff?
   external InteropProps get props;
@@ -512,9 +498,7 @@ class ReactComponent {
 /// Used for accessing Dart [Context.Provider] & [Context.Consumer] components.
 ///
 /// __For internal/advanced use only.__
-@JS()
-@anonymous
-class ReactContext {
+extension type ReactContext._(JSObject _) implements JSObject {
   external ReactClass get Provider;
   external ReactClass get Consumer;
 }
@@ -526,8 +510,6 @@ class ReactContext {
 /// reserved props (`key` and `ref`) for consumption by ReactJS.
 ///
 /// __For internal/advanced use only.__
-@JS()
-@anonymous
 extension type InteropProps._(JsMap _) implements JsMap {
   /// The Dart props for components using [Component], but not [Component2],
   /// which stores props as properties on this object.
@@ -602,9 +584,7 @@ external bool get _inReactDevMode;
 bool get inReactDevMode => _inReactDevMode;
 
 /// Information on an error caught by `componentDidCatch`.
-@JS()
-@anonymous
-class ReactErrorInfo {
+extension type ReactErrorInfo._(JSObject _) implements JSObject {
   /// The component stack trace associated with this error.
   ///
   /// See: https://reactjs.org/docs/error-boundaries.html#component-stack-traces
