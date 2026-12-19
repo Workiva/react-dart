@@ -51,9 +51,9 @@ extension type React._(JSObject _) implements JSObject {
   external static ReactClass get Suspense;
   external static ReactClass get Fragment;
 
-  external static List<dynamic> useState(JSAny? value);
+  external static JSArray useState(JSAny? value);
   external static void useEffect(JSFunction<JSAny? Function()> sideEffect, [JSArray<JSAny?>? dependencies]);
-  external static List<dynamic> useReducer(JSFunction reducer, JSAny? initialState, [JSFunction? init]);
+  external static JSArray useReducer(JSFunction reducer, JSAny? initialState, [JSFunction? init]);
   external static JSFunction useCallback(JSFunction callback, JSArray<JSAny?> dependencies);
   external static ReactContext useContext(ReactContext context);
   external static JsRef useRef([JSAny? initialValue]);
