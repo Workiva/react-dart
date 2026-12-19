@@ -95,7 +95,7 @@ class DartValueWrapper {
     return switch (value) {
       JSString() => value.toDart,
       JSBoolean() => value.toDart,
-      _ => value.toJSBox,
+      _ => value,
     };
   }
 }
