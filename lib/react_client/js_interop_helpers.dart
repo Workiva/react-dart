@@ -103,7 +103,6 @@ JSObject _convertDataTree(Object data) {
     }
 
     return switch (o) {
-      null => null,
       String() => o.toJS,
       bool() => o.toJS,
       num() => o.toJS,
