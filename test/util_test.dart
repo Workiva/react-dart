@@ -1,7 +1,7 @@
 @TestOn('browser')
 library react.util_test;
 
-import 'dart:js';
+import 'dart:js_interop';
 
 import 'package:react/react_client.dart';
 import 'package:react/react_client/react_interop.dart';
@@ -69,5 +69,5 @@ class _Foo2 extends react.Component2 {
 
 final JsFoo = ReactJsComponentFactoryProxy(React.createClass(ReactClassConfig(
   displayName: 'JsFoo',
-  render: allowInterop(() => react.div({})),
+  render: (() => react.div({})).toJS,
 )));
