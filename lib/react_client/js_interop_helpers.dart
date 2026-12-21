@@ -93,6 +93,11 @@ JSObject _convertDataTree(Object data) {
   final _convertedObjects = LinkedHashMap(equals: identical, hashCode: _jsObjectFriendlyIdentityHashCode);
 
   JSAny? _convert(Object? o) {
+    // Promote to non-null, also pass through undefined.
+    if (o == null) return o as Null;
+    // Can't convert/box already-JS values
+    if (o.isA<JSAny>()) return o as JSAny;
+
     if (_convertedObjects.containsKey(o)) {
       return _convertedObjects[o];
     }

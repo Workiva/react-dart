@@ -76,6 +76,9 @@ class DartValueWrapper {
     if (value == null) return null;
     // FIXME is this equivalent to the previous `!identical(allowInterop(value), value)` check?
     if (value.isA<JSFunction>()) return value as JSFunction;
+
+    // Can't box a JS object
+    if (value.isA<JSObject>()) return value as JSObject;
     return switch (value) {
       String() => value.toJS,
       bool() => value.toJS,
