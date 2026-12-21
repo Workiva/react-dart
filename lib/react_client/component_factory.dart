@@ -10,6 +10,7 @@ import 'package:react/react_client/react_interop.dart';
 
 import 'package:react/src/js_interop_util.dart';
 import 'package:react/src/react_client/factory_util.dart';
+import 'package:react/src/react_client/internal_react_interop.dart' show JSComponentType;
 import 'package:react/src/react_client/js_react_node.dart';
 import 'package:react/src/react_client/private_utils.dart' show DartValueWrapper;
 
@@ -317,6 +318,20 @@ class ReactDomComponentFactoryProxy extends ReactComponentFactoryProxy {
   /// Performs special handling of certain props for consumption by ReactJS DOM components.
   static void convertProps(Map props) {
     convertRefValue(props);
+  }
+}
+
+class ReactBuiltInComponentFactoryProxy extends ReactComponentFactoryProxy {
+  @override
+  final JSComponentType type;
+
+  ReactBuiltInComponentFactoryProxy(this.type);
+
+  @override
+  ReactElement build(Map props, [List<ReactNode> childrenArgs = const []]) {
+    final children = generateChildren(childrenArgs);
+    final convertedProps = generateJsProps(props, convertCallbackRefValue: false, wrapWithJsify: false);
+    return React.createElement(type, convertedProps, children);
   }
 }
 

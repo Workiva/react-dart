@@ -5,6 +5,7 @@ library;
 
 // ignore_for_file: deprecated_member_use_from_same_package
 
+import 'package:react/src/react_client/internal_react_interop.dart';
 import 'package:react/src/react_client/js_react_node.dart';
 import 'package:react/src/typedefs.dart' show ReactNode;
 import 'package:web/web.dart' as web;
@@ -45,9 +46,9 @@ extension type React._(JSObject _) implements JSObject {
 
   external static bool isValidElement(JSAny? object);
 
-  external static ReactClass get StrictMode;
-  external static ReactClass get Suspense;
-  external static ReactClass get Fragment;
+  external static JSComponentType get StrictMode;
+  external static JSComponentType get Suspense;
+  external static JSComponentType get Fragment;
 
   external static JsStateHookResult useState(ExternalDartReference<Object?> initialValue);
   @JS('useState')
