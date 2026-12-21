@@ -30,6 +30,7 @@ import 'package:react/src/react_test_utils/simulate_wrappers.dart' as sw;
 JSComponentType getComponentTypeV2(ReactComponentFactoryProxy componentFactory) => componentFactory.type;
 
 typedef ComponentTestFunction = bool Function(dynamic /* [1] */ component);
+typedef _JSComponentTestFunction = JSFunction<bool Function(JSAny? component)>;
 
 JSObject _jsifyEventData(Map? eventData) => jsifyAndAllowInterop(eventData ?? const {});
 
@@ -112,10 +113,13 @@ class Simulate {
 /// used as a primitive for other test utils
 ///
 /// Included in Dart for completeness
-List<dynamic> findAllInRenderedTree(dynamic /* [1] */ tree, ComponentTestFunction test) => _findAllInRenderedTree(tree, test);
+List<dynamic> findAllInRenderedTree(dynamic /* [1] */ tree, ComponentTestFunction test) {
+  bool dartTest(JSAny? component) => test(component);
+  return _findAllInRenderedTree(tree, dartTest.toJS).toDart;
+}
 
 @JS('React.addons.TestUtils.findAllInRenderedTree')
-external List<dynamic> _findAllInRenderedTree(JSComponentInstance tree, ComponentTestFunction test);
+external JSArray<JSAny?> _findAllInRenderedTree(JSComponentInstance tree, _JSComponentTestFunction test);
 
 /// Like scryRenderedDOMComponentsWithClass() but expects there to be one
 /// result, and returns that one result, or throws exception if there is
@@ -136,7 +140,7 @@ dynamic /* [1] */ findRenderedDOMComponentWithTag(dynamic /* [1] */ tree, String
 external JSComponentInstance _findRenderedDOMComponentWithTag(JSComponentInstance tree, String tag);
 
 @JS('React.addons.TestUtils.findRenderedComponentWithType')
-external JSComponentInstance _findRenderedComponentWithType(JSComponentInstance tree, dynamic type);
+external JSComponentInstance _findRenderedComponentWithType(JSComponentInstance tree, JSComponentType type);
 
 /// Same as [scryRenderedComponentsWithTypeV2] but expects there to be one result
 /// and returns that one result, or throws exception if there is any other
@@ -158,7 +162,7 @@ bool isCompositeComponent(dynamic /* [1] */ instance) {
 }
 
 @JS('React.addons.TestUtils.isCompositeComponentWithType')
-external bool _isCompositeComponentWithType(JSComponentInstance instance, dynamic type);
+external bool _isCompositeComponentWithType(JSComponentInstance instance, JSComponentType type);
 
 /// Returns `true` if instance is a custom composite component created using `React.createClass()`
 /// that is of the [ReactComponentFactoryProxy.type] of the provided [componentFactory].
@@ -173,11 +177,13 @@ bool isDOMComponent(dynamic /* [1] */ instance) => _isDOMComponent(instance);
 external bool _isDOMComponent(JSComponentInstance instance);
 
 /// Returns true if [object] is a valid React component.
+bool isElement(dynamic object) => _isElement(object);
+
 @JS('React.addons.TestUtils.isElement')
-external bool isElement(dynamic object);
+external bool _isElement(JSAny? object);
 
 @JS('React.addons.TestUtils.isElementOfType')
-external bool _isElementOfType(dynamic element, dynamic componentClass);
+external bool _isElementOfType(JSAny? element, JSComponentType componentClass);
 
 /// Returns `true` if [element] is a [ReactElement]
 /// that is of the [ReactComponentFactoryProxy.type] of the provided [componentFactory].
@@ -186,29 +192,29 @@ bool isElementOfTypeV2(dynamic element, ReactComponentFactoryProxy componentFact
 }
 
 @JS('React.addons.TestUtils.scryRenderedComponentsWithType')
-external List<JSComponentInstance> _scryRenderedComponentsWithType(JSComponentInstance tree, dynamic type);
+external JSArray<JSComponentInstance> _scryRenderedComponentsWithType(JSComponentInstance tree, JSComponentType type);
 
 /// Finds all instances within the provided [tree]
 /// that are of the [ReactComponentFactoryProxy.type] of the provided [componentFactory].
 List<dynamic> /* [1] */ scryRenderedComponentsWithTypeV2(dynamic /* [1] */ tree, ReactComponentFactoryProxy componentFactory) {
-  return _scryRenderedComponentsWithType(tree, getComponentTypeV2(componentFactory));
+  return _scryRenderedComponentsWithType(tree, getComponentTypeV2(componentFactory)).toDart;
 }
 
 /// Finds all instances of components in the rendered tree that are DOM
 /// components with the class name matching className.
 List<dynamic> scryRenderedDOMComponentsWithClass(dynamic /* [1] */ tree, String className) =>
-    _scryRenderedDOMComponentsWithClass(tree, className);
+    _scryRenderedDOMComponentsWithClass(tree, className).toDart;
 
 @JS('React.addons.TestUtils.scryRenderedDOMComponentsWithClass')
-external List<dynamic> _scryRenderedDOMComponentsWithClass(JSComponentInstance tree, String className);
+external JSArray<JSAny?> _scryRenderedDOMComponentsWithClass(JSComponentInstance tree, String className);
 
 /// Finds all instances of components in the rendered tree that are DOM
 /// components with the tag name matching tagName.
 List<dynamic> scryRenderedDOMComponentsWithTag(dynamic /* [1] */ tree, String tagName) =>
-    _scryRenderedDOMComponentsWithTag(tree, tagName);
+    _scryRenderedDOMComponentsWithTag(tree, tagName).toDart;
 
 @JS('React.addons.TestUtils.scryRenderedDOMComponentsWithTag')
-external List<dynamic> _scryRenderedDOMComponentsWithTag(JSComponentInstance tree, String tagName);
+external JSArray<JSAny?> _scryRenderedDOMComponentsWithTag(JSComponentInstance tree, String tagName);
 
 /// Render a Component into a detached DOM node in the document.
 dynamic /* [1] */ renderIntoDocument(ReactElement? instance) => _renderIntoDocument(instance);
