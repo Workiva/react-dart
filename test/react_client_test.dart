@@ -4,6 +4,7 @@
 library react_test_utils_test;
 
 import 'dart:html' show DivElement;
+import 'dart:js_interop' show JSFunction;
 
 import 'package:js/js.dart';
 import 'package:react/react.dart';
@@ -205,13 +206,13 @@ main() {
 }
 
 @JS()
-external Function compositeComponent();
+external JSFunction compositeComponent();
 
 /// A factory for a JS composite component, for use in testing.
 final testJsComponentFactory = (() {
   final type = compositeComponent();
   return ([props = const {}, children]) {
-    return React.createElement(type, jsifyAndAllowInterop(props), listifyChildren(children));
+    return React.createElement(type, jsifyAndAllowInterop(props), listifyAndJsifyChildren(children));
   };
 })();
 

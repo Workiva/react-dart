@@ -31,6 +31,7 @@
 @TestOn('browser')
 library react.js_interop_helpers_test;
 
+import 'dart:js_interop' show JSObject;
 import 'dart:js_util';
 
 import 'package:js/js.dart';
@@ -136,7 +137,7 @@ main() {
     test('does not result in unwanted properties (e.g., \$identityHash) being added to converted JS objects', () {
       final nestedJsObject = jsifyAndAllowInteropAsObject({'foo': 'bar'});
       const expectedProperties = ['foo'];
-      expect(objectKeys(nestedJsObject), expectedProperties, reason: 'test setup check');
+      expect(objectKeys(nestedJsObject as JSObject), expectedProperties, reason: 'test setup check');
 
       // We want to include a JS object in jsifyAndAllowInteropAsObject
       final jsObject = jsifyAndAllowInteropAsObject({
@@ -144,7 +145,7 @@ main() {
       });
       final convertedNestedJsObject = getProperty(jsObject, 'nestedJsObject');
       expect(convertedNestedJsObject, same(nestedJsObject), reason: 'JS object should have just gotten passed through');
-      expect(objectKeys(convertedNestedJsObject as Object), expectedProperties,
+      expect(objectKeys(convertedNestedJsObject as JSObject), expectedProperties,
           reason: 'JS object should not have any additional properties');
     });
 

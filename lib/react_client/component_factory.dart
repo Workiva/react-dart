@@ -34,6 +34,8 @@ ReactNode listifyChildren(ReactNode children) {
   }
 }
 
+JSReactNode? listifyAndJsifyChildren(ReactNode children) => JSReactNode.toJs(listifyChildren(children));
+
 /// Returns the props for a [ReactElement] or composite [ReactComponent] [instance],
 /// shallow-converted to a Dart Map for convenience.
 ///
