@@ -3,7 +3,6 @@ library react.event_helpers_test;
 
 import 'dart:html';
 import 'dart:js_interop';
-import 'dart:js_util';
 
 import 'package:react/react.dart';
 import 'package:react/react_dom.dart';
@@ -1710,7 +1709,7 @@ main() {
           // This case shouldn't happen, but there may be consumers relying on this behavior.
           test('when the argument is a non-event JS object casted to SyntheticEvent, and has a null `type` property',
               () {
-            expect(eventTypeTester(newObject() as SyntheticEvent), isFalse);
+            expect(eventTypeTester({}.jsify() as SyntheticEvent), isFalse);
           });
         });
       }
