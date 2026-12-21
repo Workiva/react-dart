@@ -1,10 +1,10 @@
 // ignore_for_file: deprecated_member_use_from_same_package
 library react_client.event_helpers;
 
-import 'dart:html';
+import 'package:web/web.dart' as web;
+
 import 'dart:js_interop_unsafe';
 
-import 'package:meta/meta.dart';
 import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/src/react_client/synthetic_data_transfer.dart';
 import 'package:react/src/react_client/synthetic_event_wrappers.dart';
@@ -12,7 +12,9 @@ import 'package:react/src/react_client/synthetic_event_wrappers.dart';
 /// Helper util that wraps a native [KeyboardEvent] in a [SyntheticKeyboardEvent].
 ///
 /// Used where a native [KeyboardEvent] is given and a [SyntheticKeyboardEvent] is needed.
-SyntheticKeyboardEvent wrapNativeKeyboardEvent(KeyboardEvent nativeEvent) {
+SyntheticKeyboardEvent wrapNativeKeyboardEvent(Object nativeEvent) {
+  nativeEvent as web.KeyboardEvent;
+
   return jsifyAndAllowInterop({
     // SyntheticEvent fields
     'bubbles': nativeEvent.bubbles,
@@ -48,7 +50,9 @@ SyntheticKeyboardEvent wrapNativeKeyboardEvent(KeyboardEvent nativeEvent) {
 /// Helper util that wraps a native [MouseEvent] in a [SyntheticMouseEvent].
 ///
 /// Used where a native [MouseEvent] is given and a [SyntheticMouseEvent] is needed.
-SyntheticMouseEvent wrapNativeMouseEvent(MouseEvent nativeEvent) {
+SyntheticMouseEvent wrapNativeMouseEvent(Object nativeEvent) {
+  nativeEvent as web.MouseEvent;
+
   return jsifyAndAllowInterop({
     // SyntheticEvent fields
     'bubbles': nativeEvent.bubbles,
@@ -70,16 +74,16 @@ SyntheticMouseEvent wrapNativeMouseEvent(MouseEvent nativeEvent) {
     'altKey': nativeEvent.altKey,
     'button': nativeEvent.button,
     'buttons': nativeEvent.buttons,
-    'clientX': nativeEvent.client.x,
-    'clientY': nativeEvent.client.y,
+    'clientX': nativeEvent.clientX,
+    'clientY': nativeEvent.clientY,
     'ctrlKey': nativeEvent.ctrlKey,
-    'dataTransfer': nativeEvent.safeDataTransfer,
+    'dataTransfer': nativeEvent['dataTransfer'],
     'metaKey': nativeEvent.metaKey,
-    'pageX': nativeEvent.page.x,
-    'pageY': nativeEvent.page.y,
+    'pageX': nativeEvent.pageX,
+    'pageY': nativeEvent.pageY,
     'relatedTarget': nativeEvent.relatedTarget,
-    'screenX': nativeEvent.screen.x,
-    'screenY': nativeEvent.screen.y,
+    'screenX': nativeEvent.screenX,
+    'screenY': nativeEvent.screenY,
     'shiftKey': nativeEvent.shiftKey,
   }) as SyntheticMouseEvent;
 }
@@ -89,14 +93,14 @@ SyntheticMouseEvent wrapNativeMouseEvent(MouseEvent nativeEvent) {
 ///
 /// This helper method generates a "fake" [SyntheticFormEvent], with nothing but the `target` set to [element],
 /// `type` set to [type] and `timeStamp` set to the current time. All other arguments are `noop`, `false` or `null`.
-SyntheticFormEvent fakeSyntheticFormEvent(Element element, String type) {
+SyntheticFormEvent fakeSyntheticFormEvent(Object element, String type) {
   return jsifyAndAllowInterop({
     // SyntheticEvent fields
     'bubbles': false,
     'cancelable': false,
     'currentTarget': element,
     'defaultPrevented': false,
-    'eventPhase': Event.AT_TARGET,
+    'eventPhase': web.Event.AT_TARGET,
     'isTrusted': false,
     'nativeEvent': null,
     'target': element,
@@ -823,29 +827,4 @@ extension DataTransferHelper on SyntheticMouseEvent {
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/DragEvent/dataTransfer>
   SyntheticDataTransfer? get dataTransfer => syntheticDataTransferFactory(this['dataTransfer']);
-}
-
-extension SafeNativeDataTransfer on MouseEvent {
-  /// In Dart SDK versions with null-safety enabled,
-  /// [the interop](https://github.com/dart-lang/sdk/blob/master/sdk/lib/html/dart2js/html_dart2js.dart#L22421-L22422)
-  /// for [MouseEvent.dataTransfer] is non-nullable despite the
-  /// [JS spec for `dataTransfer`](https://developer.mozilla.org/en-US/docs/Web/API/DragEvent/dataTransfer)
-  /// clearly indicating that it can be null.
-  ///
-  /// This can cause the SDK to throw when a `MouseEvent` is manually constructed, and the `dataTransfer`
-  /// getter is then accessed when running with `sound_null_safety` enabled:
-  /// ```
-  /// Unexpected null value encountered in Dart web platform libraries.
-  /// ```
-  ///
-  /// This extension is used to catch the error within our [wrapNativeMouseEvent] function so that
-  /// `SyntheticMouseEvent`s do not throw the null exception.
-  @internal
-  DataTransfer? get safeDataTransfer {
-    DataTransfer? dataTransfer;
-    try {
-      dataTransfer = this.dataTransfer;
-    } catch (_) {}
-    return dataTransfer;
-  }
 }
