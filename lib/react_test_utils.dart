@@ -245,11 +245,9 @@ external ReactShallowRenderer createRenderer();
 /// ```
 ///
 /// See react_with_addons.js#ReactShallowRenderer
-@JS()
-@anonymous
-class ReactShallowRenderer {
+extension type ReactShallowRenderer._(JSObject _) {
   /// Get the rendered output. [render] must be called first
   external ReactElement getRenderOutput();
-  external void render(ReactElement? element, [context]);
+  external void render(ReactElement? element, [JSAny? context]);
   external void unmount();
 }
