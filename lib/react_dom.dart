@@ -26,6 +26,8 @@ Function unmountComponentAtNode = validateJsApiThenReturn(() => ReactDom.unmount
 /// If the component has been mounted into the DOM, this returns the corresponding native browser DOM `Element`.
 Function findDOMNode = validateJsApiThenReturn(() => _findDomNode);
 
+Function createPortal = validateJsApiThenReturn(() => ReactDom.createPortal);
+
 dynamic _findDomNode(component) {
   // ignore: deprecated_member_use_from_same_package
   return ReactDom.findDOMNode(component is Component ? component.jsThis : component);

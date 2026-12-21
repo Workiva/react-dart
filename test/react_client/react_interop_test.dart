@@ -3,7 +3,6 @@ library react.react_interop_test;
 
 import 'dart:html';
 
-import 'package:react/react_client/react_interop.dart';
 import 'package:react/react_dom.dart' as react_dom;
 import 'package:test/test.dart';
 
@@ -22,7 +21,7 @@ main() {
 
       test('with simple children', () {
         final portalTargetNode = Element.div();
-        final portal = ReactDom.createPortal('foo', portalTargetNode);
+        final portal = react_dom.createPortal('foo', portalTargetNode);
         react_dom.render(portal, mountNode);
 
         expect(portalTargetNode.text, contains('foo'));
@@ -30,7 +29,7 @@ main() {
 
       test('with nested list children', () {
         final portalTargetNode = Element.div();
-        final portal = ReactDom.createPortal([
+        final portal = react_dom.createPortal([
           ['foo'],
           [
             'bar',
