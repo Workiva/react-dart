@@ -1,12 +1,12 @@
 /// JS interop classes for React synthetic events.
 ///
 /// For use in `react_client.dart` and by advanced react-dart users.
-@JS()
-library react_client.synthetic_event_wrappers;
+library;
 
 // ignore_for_file: deprecated_member_use_from_same_package
-import 'dart:html';
 import 'dart:js_interop';
+
+import 'package:web/web.dart' as web;
 
 // Getters that were untyped before the migration to `dart:js_interop` are exposed as `dynamic` via non-external
 // getters (backed by private `JSAny?` externals), so that consumers can keep accessing them dynamically.
@@ -262,7 +262,7 @@ extension type NonNativeDataTransfer._(JSObject _) implements JSObject {
   /// If the drag operation doesn't involve dragging files, this property is an empty list.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/files>
-  external JSArray<JSAny?>? get files;
+  external JSArray<web.File>? get files;
 
   /// The formats that were set in the `dragstart` event.
   ///
@@ -422,7 +422,7 @@ extension type SyntheticTouchEvent._(JSObject _) implements SyntheticEvent {
   /// previous touch event and this one.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/changedTouches>
-  external TouchList get changedTouches;
+  external web.TouchList get changedTouches;
 
   /// A value indicating whether or not the control key was down when this event was fired.
   ///
@@ -443,13 +443,13 @@ extension type SyntheticTouchEvent._(JSObject _) implements SyntheticEvent {
   /// started on the same element that is the target of this event.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/targetTouches>
-  external TouchList get targetTouches;
+  external web.TouchList get targetTouches;
 
   /// All the `Touch` objects representing all current points of contact with the surface, regardless
   /// of target or changed status.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/touches>
-  external TouchList get touches;
+  external web.TouchList get touches;
 }
 
 /// A [SyntheticEvent] wrapper that is specifically backed by a [TransitionEvent].

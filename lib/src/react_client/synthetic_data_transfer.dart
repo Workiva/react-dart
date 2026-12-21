@@ -1,5 +1,6 @@
-import 'dart:html';
 import 'dart:js_interop';
+
+import 'package:web/web.dart' as web;
 
 import 'package:react/src/react_client/synthetic_event_wrappers.dart' as events;
 
@@ -50,8 +51,8 @@ SyntheticDataTransfer? syntheticDataTransferFactory(Object? dt) {
   // already a `SyntheticDataTransfer` event and should just be returned.
   if (dt is SyntheticDataTransfer) return dt;
 
-  List? rawFiles;
-  List? rawTypes;
+  List<web.File>? rawFiles;
+  List<String>? rawTypes;
 
   String? effectAllowed;
   String? dropEffect;
@@ -61,9 +62,11 @@ SyntheticDataTransfer? syntheticDataTransferFactory(Object? dt) {
   // TODO figure out when NonNativeDataTransfer is used.
   //
   // Some logic here is duplicated to ensure statically-sound access of same-named members.
-  if (dt is DataTransfer) {
-    rawFiles = dt.files;
-    rawTypes = dt.types;
+  if (dt.isA<web.DataTransfer>()) {
+    dt as web.DataTransfer;
+
+    rawFiles = dt.files.toList();
+    rawTypes = dt.types.toDartStringList;
 
     try {
       // Works around a bug in IE where dragging from outside the browser fails.
@@ -86,7 +89,7 @@ SyntheticDataTransfer? syntheticDataTransferFactory(Object? dt) {
     final castedDt = dt as events.NonNativeDataTransfer;
 
     rawFiles = castedDt.files?.toDart;
-    rawTypes = castedDt.types?.toDart.map((type) => type.toDart).toList();
+    rawTypes = castedDt.types?.toDartStringList;
 
     try {
       // Works around a bug in IE where dragging from outside the browser fails.
@@ -104,9 +107,13 @@ SyntheticDataTransfer? syntheticDataTransferFactory(Object? dt) {
     }
   }
 
-  // Copy these lists and ensure they're typed properly.
-  final files = List<File>.from(rawFiles ?? []);
-  final types = List<String>.from(rawTypes ?? []);
+  // Copy these lists to preserve old behavior of copying them
+  final files = <web.File>[...?rawFiles];
+  final types = <String>[...?rawTypes];
 
   return SyntheticDataTransfer(dropEffect, effectAllowed, files, types);
+}
+
+extension on web.FileList {
+  List<web.File> toList() => List.generate(length, (i) => item(i)!);
 }
