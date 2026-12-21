@@ -1,6 +1,5 @@
 /// Internal react-dart JS interop bindings and utilities.
-@JS()
-library react.src.react_client.internal_react_interop;
+library;
 
 // ignore_for_file: deprecated_member_use_from_same_package
 

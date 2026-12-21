@@ -1,6 +1,3 @@
-@JS()
-library react.react_client.bridge;
-
 import 'dart:js_interop';
 
 import 'package:meta/meta.dart';

@@ -1,6 +1,3 @@
-@JS()
-library js_map;
-
 import 'dart:collection';
 import 'dart:core';
 import 'dart:js_interop';

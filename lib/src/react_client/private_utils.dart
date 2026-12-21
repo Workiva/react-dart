@@ -1,6 +1,3 @@
-@JS()
-library react_client_private_utils;
-
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 

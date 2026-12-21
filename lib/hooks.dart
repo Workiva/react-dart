@@ -1,6 +1,3 @@
-@JS()
-library hooks;
-
 import 'dart:js_interop';
 
 import 'package:meta/meta.dart';

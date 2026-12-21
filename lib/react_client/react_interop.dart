@@ -1,11 +1,9 @@
 /// JS interop classes for main React JS APIs and react-dart internals.
 ///
 /// For use in `react_client.dart` and by advanced react-dart users.
+library;
 
 // ignore_for_file: deprecated_member_use_from_same_package
-
-@JS()
-library react_client.react_interop;
 
 import 'package:react/src/react_client/js_react_node.dart';
 import 'package:react/src/typedefs.dart' show ReactNode;

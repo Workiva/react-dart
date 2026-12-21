@@ -1,6 +1,3 @@
-@JS()
-library js_interop_util;
-
 import 'dart:js_interop';
 
 @JS('Object.keys')
@@ -8,9 +5,7 @@ external JSArray<JSString> objectKeysRaw(JSObject object);
 
 List<String> objectKeys(JSObject object) => objectKeysRaw(object).toDartStringList;
 
-@JS()
-@anonymous
-class JsPropertyDescriptor {
+extension type JsPropertyDescriptor._(JSObject _) {
   external factory JsPropertyDescriptor({JSAny? value});
 }
 
