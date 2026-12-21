@@ -45,31 +45,33 @@ JSReactNode? listifyAndJsifyChildren(ReactNode children) => JSReactNode.toJs(lis
 Map unconvertJsProps(/* ReactElement|ReactComponent */ instance) {
   // Read `props` via `getProperty` rather than a dynamic `instance.props`, which dart2js has to treat as
   // potentially targeting every `props` member in the program, slowing down global type inference.
-  final props = Map<Object?, Object?>.from(JsBackedMap.backedBy((instance as JSObject).getProperty<JsMap>('props'.toJS)));
+  final originalProps = JsBackedMap.backedBy((instance as JSObject).getProperty<JsMap>('props'.toJS));
 
   // Catch if a Dart component has been passed in. Component (version 1) can be identified by having the "internal"
   // prop. Component2, however, does not have that but can be detected by checking whether or not the style prop is a
   // Map. Because non-Dart components will have a JS Object, it can be assumed that if the style prop is a Map then
   // it is a Dart Component.
   // ignore: deprecated_member_use_from_same_package
-  if (props['internal'] is ReactDartComponentInternal || (props['style'] != null && props['style'] is Map)) {
+  if (originalProps['internal'] is ReactDartComponentInternal || originalProps['style'] is Map) {
     throw ArgumentError('A Dart Component cannot be passed into unconvertJsProps.');
   }
 
-  // Convert the nested style map so it can be read by Dart code.
-  final style = props['style'];
-  if (style != null) {
-    props['style'] = Map<String, dynamic>.from(JsBackedMap.backedBy(style as JsMap));
-  }
-
-  // Unwrap toJs'd functions.
-  for (final MapEntry(:key, :value) in props.entries) {
-    if (value != null && value.isA<JSExportedDartFunction>()) {
-      props[key] = (value as JSExportedDartFunction).toDart;
+  Object? unconvert(Object? key, Object? value) {
+    if (value == null) return null;
+    // Convert the nested style map so it can be read by Dart code.
+    if (key == 'style') {
+      return Map<String, dynamic>.from(JsBackedMap.backedBy(value as JsMap));
     }
+    if (value.isA<JSExportedDartFunction>()) {
+      // Unwrap .toJs'd functions
+      return (value as JSExportedDartFunction).toDart;
+    }
+    return value;
   }
 
-  return props;
+  return {
+    for (final MapEntry(:key, :value) in originalProps.entries) key: unconvert(key, value),
+  };
 }
 
 /// Shared component factory proxy [build] method for components that utilize [JsBackedMap]s.
