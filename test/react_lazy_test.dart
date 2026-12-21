@@ -44,7 +44,7 @@ main() {
     group('Dart component', () {
       final LazyTest = react.lazy(() async => react.forwardRef2((props, ref) {
             useImperativeHandle(ref, () => TestImperativeHandle());
-            props['onDartRender']?.call(props);
+            useContext(onDartRenderContext)?.call(props);
             return react.div({...props});
           }));
 

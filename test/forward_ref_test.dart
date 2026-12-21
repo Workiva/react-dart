@@ -4,6 +4,7 @@ library react.forward_ref_test;
 // ignore_for_file: deprecated_member_use_from_same_package
 import 'dart:js_util';
 
+import 'package:react/hooks.dart';
 import 'package:react/react.dart' as react;
 import 'package:react/react_client/react_interop.dart';
 import 'package:test/test.dart';
@@ -14,8 +15,7 @@ main() {
   group('forwardRef2', () {
     group('- common factory behavior -', () {
       final ForwardRef2Test = react.forwardRef2((props, ref) {
-        props['onDartRender']?.call(props);
-        props['onDartRenderWithRef']?.call(props, ref);
+        useContext(onDartRenderContext)?.call(props);
         return react.div({...props, 'ref': ref});
       });
 

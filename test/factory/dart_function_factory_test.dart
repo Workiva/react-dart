@@ -3,6 +3,7 @@
 @TestOn('browser')
 library react.dart_function_factory_test;
 
+import 'package:react/hooks.dart';
 import 'package:react/react.dart' as react;
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/src/js_interop_util.dart';
@@ -43,6 +44,6 @@ final NamedFunctionFoo = react.registerFunctionComponent(_FunctionFoo, displayNa
 final FunctionFoo = react.registerFunctionComponent(_FunctionFoo);
 
 _FunctionFoo(Map props) {
-  props['onDartRender']?.call(props);
+  useContext(onDartRenderContext)?.call(props);
   return react.div({});
 }

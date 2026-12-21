@@ -21,6 +21,17 @@ import 'package:react/react_client/react_interop.dart';
 import '../shared_type_tester.dart';
 import '../util.dart';
 
+/// Provides a callback that test components call with their props when their Dart render code runs,
+/// so that tests can inspect the props the component receives.
+///
+/// This is provided via context rather than a prop so that it doesn't get passed through to
+/// rendered DOM elements or JS components.
+final onDartRenderContext = react.createContext<void Function(Map props)?>();
+
+/// Wraps [child] in a provider for [onDartRenderContext].
+ReactElement _provideOnDartRender(void Function(Map props) onDartRender, ReactElement child) =>
+    onDartRenderContext.Provider({'value': onDartRender}, child);
+
 /// Runs common tests for [factory].
 ///
 /// [dartComponentVersion] should be specified for all components with Dart render code in order to
@@ -125,11 +136,11 @@ void commonFactoryTests(ReactComponentFactoryProxy factory,
       dynamic getDartChildren(ReactElement instance) {
         // Set to a value that won't ever be equal to children, so we can tell whether it was called.
         childrenFromLastRender = notCalledSentinelValue;
-        rtu.renderIntoDocument(instance);
+        rtu.renderIntoDocument(_provideOnDartRender(onDartRender, instance));
         final children = childrenFromLastRender;
         if (childrenFromLastRender == notCalledSentinelValue) {
           throw StateError('onDartRender was not called when rendering `instance`. '
-              'Ensure the `props` argument are being passed to the factory.');
+              'Ensure the component calls the value of `onDartRenderContext` with its props.');
         }
         return children;
       }
@@ -137,20 +148,15 @@ void commonFactoryTests(ReactComponentFactoryProxy factory,
       sharedChildrenTests(
         getDartChildren,
         shouldAlwaysBeList: true,
-        props: Map.unmodifiable({
-          'onDartRender': onDartRender,
-        }),
       );
     });
 
     if (!isDartComponent1(factory({}))) {
       test('passes through props as a JsBackedMap:', () {
         dynamic receivedProps;
-        rtu.renderIntoDocument(factory({
-          'onDartRender': (Map props) {
-            receivedProps = props;
-          }
-        }));
+        rtu.renderIntoDocument(_provideOnDartRender((props) {
+          receivedProps = props;
+        }, factory({})));
 
         expect(receivedProps, isA<JsBackedMap>(), reason: 'props should be a JsBackedMap');
       });
@@ -161,12 +167,9 @@ void commonFactoryTests(ReactComponentFactoryProxy factory,
         sharedTypeTests((dynamic testValue) {
           dynamic receivedValue;
 
-          rtu.renderIntoDocument(factory({
-            'testValue': testValue,
-            'onDartRender': (Map props) {
-              receivedValue = props['testValue'];
-            }
-          }));
+          rtu.renderIntoDocument(_provideOnDartRender((props) {
+            receivedValue = props['testValue'];
+          }, factory({'testValue': testValue})));
 
           expect(receivedValue, same(testValue));
         });
@@ -183,11 +186,9 @@ void commonFactoryTests(ReactComponentFactoryProxy factory,
           reason: 'test setup: component zone should be different than the zone used to render it');
 
       Zone? renderZone;
-      rtu.renderIntoDocument(factory({
-        'onDartRender': (_) {
-          renderZone = Zone.current;
-        }
-      }));
+      rtu.renderIntoDocument(_provideOnDartRender((_) {
+        renderZone = Zone.current;
+      }, factory({})));
       expect(renderZone, isNotNull, reason: 'test setup: onDartRender should have been called');
       expect(renderZone, same(componentZone));
     });
@@ -237,9 +238,6 @@ void domEventHandlerWrappingTests(
       events = {};
 
       var element = factory({
-        'onDartRender': (Map p) {
-          propsFromDartRender = p;
-        },
         dart.eventPropKey: (event) => events[dart] = event,
       });
 
@@ -261,7 +259,9 @@ void domEventHandlerWrappingTests(
         }).props,
       );
 
-      node = renderAndGetRootNode(element);
+      node = renderAndGetRootNode(_provideOnDartRender((props) {
+        propsFromDartRender = props;
+      }, element));
     });
 
     group('passing Dart events to Dart handlers, and JS events to handlers originating from JS:', () {
@@ -278,7 +278,7 @@ void domEventHandlerWrappingTests(
       group('in a way that the handlers are callable from within the Dart component:', () {
         setUpAll(() {
           expect(propsFromDartRender, isNotNull,
-              reason: 'test setup: component must pass props into props.onDartRender');
+              reason: 'test setup: component must pass props into the onDartRenderContext callback');
         });
 
         late react.SyntheticMouseEvent dummyEvent;

@@ -62,8 +62,11 @@ final Foo = react.registerComponent(() => _Foo()) as ReactDartComponentFactoryPr
 class _Foo extends react.Component {
   @override
   render() {
-    props['onDartRender']?.call(props);
-    return react.div({...props, 'ref': props['forwardedRef']});
+    // Legacy components don't support `contextType`, so use a Consumer instead.
+    return onDartRenderContext.Consumer({}, (void Function(Map props)? onDartRender) {
+      onDartRender?.call(props);
+      return react.div({...props, 'ref': props['forwardedRef']});
+    });
   }
 }
 
@@ -71,8 +74,11 @@ final Foo2 = react.registerComponent2(() => _Foo2());
 
 class _Foo2 extends react.Component2 {
   @override
+  get contextType => onDartRenderContext;
+
+  @override
   render() {
-    props['onDartRender']?.call(props);
+    (context as void Function(Map props)?)?.call(props);
     return react.div({...props, 'ref': props['forwardedRef']});
   }
 }

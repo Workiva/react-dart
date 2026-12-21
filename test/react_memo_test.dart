@@ -3,6 +3,7 @@ library react.react_memo_test;
 
 import 'dart:html';
 
+import 'package:react/hooks.dart';
 import 'package:react/react.dart' as react;
 import 'package:react/react_client.dart';
 import 'package:react/react_client/react_interop.dart';
@@ -23,7 +24,7 @@ main() {
 
     group('- common factory behavior -', () {
       final Memo2Test = react.memo2(react.registerFunctionComponent((props) {
-        props['onDartRender']?.call(props);
+        useContext(onDartRenderContext)?.call(props);
         return react.div({...props});
       }));
 
