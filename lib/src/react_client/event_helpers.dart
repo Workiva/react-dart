@@ -41,7 +41,7 @@ SyntheticKeyboardEvent wrapNativeKeyboardEvent(Object nativeEvent) {
     'altKey': nativeEvent.altKey,
     'char': String.fromCharCode(nativeEvent.charCode),
     'ctrlKey': nativeEvent.ctrlKey,
-    'locale': null,
+    'locale': '',
     'location': nativeEvent.location,
     'key': nativeEvent.key,
     'metaKey': nativeEvent.metaKey,
@@ -286,15 +286,15 @@ SyntheticKeyboardEvent createSyntheticKeyboardEvent({
       type: type,
     ),
     'altKey': altKey ?? baseEvent?.altKey ?? false,
-    'char': char ?? baseEvent?.char,
-    'charCode': charCode ?? baseEvent?.charCode,
+    'char': char ?? baseEvent?.char ?? '',
+    'charCode': charCode ?? baseEvent?.charCode ?? 0,
     'ctrlKey': ctrlKey ?? baseEvent?.ctrlKey ?? false,
-    'locale': locale ?? baseEvent?.locale,
-    'location': location ?? baseEvent?.location,
-    'key': key ?? baseEvent?.key,
-    'keyCode': keyCode ?? baseEvent?.keyCode,
+    'locale': locale ?? baseEvent?.locale ?? '',
+    'location': location ?? baseEvent?.location ?? 0,
+    'key': key ?? baseEvent?.key ?? '',
+    'keyCode': keyCode ?? baseEvent?.keyCode ?? 0,
     'metaKey': metaKey ?? baseEvent?.metaKey ?? false,
-    'repeat': repeat ?? baseEvent?.repeat,
+    'repeat': repeat ?? baseEvent?.repeat ?? false,
     'shiftKey': shiftKey ?? baseEvent?.shiftKey ?? false,
   }.jsify() as SyntheticKeyboardEvent;
 }
@@ -336,7 +336,7 @@ SyntheticCompositionEvent createSyntheticCompositionEvent({
       timeStamp: timeStamp,
       type: type,
     ),
-    'data': data ?? baseEvent?.data,
+    'data': data ?? baseEvent?.data ?? '',
   }.jsify() as SyntheticCompositionEvent;
 }
 
@@ -471,18 +471,18 @@ SyntheticMouseEvent createSyntheticMouseEvent({
       type: type,
     ),
     'altKey': altKey ?? baseEvent?.altKey ?? false,
-    'button': button ?? baseEvent?.button,
-    'buttons': buttons ?? baseEvent?.buttons,
-    'clientX': clientX ?? baseEvent?.clientX,
-    'clientY': clientY ?? baseEvent?.clientY,
+    'button': button ?? baseEvent?.button ?? 0,
+    'buttons': buttons ?? baseEvent?.buttons ?? 0,
+    'clientX': clientX ?? baseEvent?.clientX ?? 0,
+    'clientY': clientY ?? baseEvent?.clientY ?? 0,
     'ctrlKey': ctrlKey ?? baseEvent?.ctrlKey ?? false,
     'dataTransfer': dataTransfer ?? baseEvent?.dataTransfer,
     'metaKey': metaKey ?? baseEvent?.metaKey ?? false,
-    'pageX': pageX ?? baseEvent?.pageX,
-    'pageY': pageY ?? baseEvent?.pageY,
+    'pageX': pageX ?? baseEvent?.pageX ?? 0,
+    'pageY': pageY ?? baseEvent?.pageY ?? 0,
     'relatedTarget': relatedTarget ?? baseEvent?.relatedTarget,
-    'screenX': screenX ?? baseEvent?.screenX,
-    'screenY': screenY ?? baseEvent?.screenY,
+    'screenX': screenX ?? baseEvent?.screenX ?? 0,
+    'screenY': screenY ?? baseEvent?.screenY ?? 0,
     'shiftKey': shiftKey ?? baseEvent?.shiftKey ?? false,
   }.jsify() as SyntheticMouseEvent;
 }
@@ -533,16 +533,16 @@ SyntheticPointerEvent createSyntheticPointerEvent({
       timeStamp: timeStamp,
       type: type,
     ),
-    'pointerId': pointerId ?? baseEvent?.pointerId,
-    'width': width ?? baseEvent?.width,
-    'height': height ?? baseEvent?.height,
-    'pressure': pressure ?? baseEvent?.pressure,
-    'tangentialPressure': tangentialPressure ?? baseEvent?.tangentialPressure,
-    'tiltX': tiltX ?? baseEvent?.tiltX,
-    'tiltY': tiltY ?? baseEvent?.tiltY,
-    'twist': twist ?? baseEvent?.twist,
-    'pointerType': pointerType ?? baseEvent?.pointerType,
-    'isPrimary': isPrimary ?? baseEvent?.isPrimary,
+    'pointerId': pointerId ?? baseEvent?.pointerId ?? 0,
+    'width': width ?? baseEvent?.width ?? 0,
+    'height': height ?? baseEvent?.height ?? 0,
+    'pressure': pressure ?? baseEvent?.pressure ?? 0,
+    'tangentialPressure': tangentialPressure ?? baseEvent?.tangentialPressure ?? 0,
+    'tiltX': tiltX ?? baseEvent?.tiltX ?? 0,
+    'tiltY': tiltY ?? baseEvent?.tiltY ?? 0,
+    'twist': twist ?? baseEvent?.twist ?? 0,
+    'pointerType': pointerType ?? baseEvent?.pointerType ?? '',
+    'isPrimary': isPrimary ?? baseEvent?.isPrimary ?? false,
   }.jsify() as SyntheticPointerEvent;
 }
 
@@ -638,9 +638,9 @@ SyntheticTransitionEvent createSyntheticTransitionEvent({
       timeStamp: timeStamp,
       type: type,
     ),
-    'propertyName': propertyName ?? baseEvent?.propertyName,
-    'elapsedTime': elapsedTime ?? baseEvent?.elapsedTime,
-    'pseudoElement': pseudoElement ?? baseEvent?.pseudoElement,
+    'propertyName': propertyName ?? baseEvent?.propertyName ?? '',
+    'elapsedTime': elapsedTime ?? baseEvent?.elapsedTime ?? 0,
+    'pseudoElement': pseudoElement ?? baseEvent?.pseudoElement ?? '',
   }.jsify() as SyntheticTransitionEvent;
 }
 
@@ -683,9 +683,9 @@ SyntheticAnimationEvent createSyntheticAnimationEvent({
       timeStamp: timeStamp,
       type: type,
     ),
-    'animationName': animationName ?? baseEvent?.animationName,
-    'elapsedTime': elapsedTime ?? baseEvent?.elapsedTime,
-    'pseudoElement': pseudoElement ?? baseEvent?.pseudoElement,
+    'animationName': animationName ?? baseEvent?.animationName ?? '',
+    'elapsedTime': elapsedTime ?? baseEvent?.elapsedTime ?? 0,
+    'pseudoElement': pseudoElement ?? baseEvent?.pseudoElement ?? '',
   }.jsify() as SyntheticAnimationEvent;
 }
 
@@ -727,7 +727,7 @@ SyntheticUIEvent createSyntheticUIEvent({
       timeStamp: timeStamp,
       type: type,
     ),
-    'detail': detail ?? baseEvent?.detail,
+    'detail': detail ?? baseEvent?.detail ?? 0,
     'view': view ?? baseEvent?.view,
   }.jsify() as SyntheticUIEvent;
 }
@@ -772,10 +772,10 @@ SyntheticWheelEvent createSyntheticWheelEvent({
       timeStamp: timeStamp,
       type: type,
     ),
-    'deltaX': deltaX ?? baseEvent?.deltaX,
-    'deltaMode': deltaMode ?? baseEvent?.deltaMode,
-    'deltaY': deltaY ?? baseEvent?.deltaY,
-    'deltaZ': deltaZ ?? baseEvent?.deltaZ,
+    'deltaX': deltaX ?? baseEvent?.deltaX ?? 0,
+    'deltaMode': deltaMode ?? baseEvent?.deltaMode ?? 0,
+    'deltaY': deltaY ?? baseEvent?.deltaY ?? 0,
+    'deltaZ': deltaZ ?? baseEvent?.deltaZ ?? 0,
   }.jsify() as SyntheticWheelEvent;
 }
 

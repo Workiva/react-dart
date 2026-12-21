@@ -151,7 +151,7 @@ main() {
       expect(syntheticKeyboardEvent.char, String.fromCharCode(0));
       expect(syntheticKeyboardEvent.charCode, 0);
       expect(syntheticKeyboardEvent.ctrlKey, isFalse);
-      expect(syntheticKeyboardEvent.locale, isNull);
+      expect(syntheticKeyboardEvent.locale, '');
       expect(syntheticKeyboardEvent.location, 0);
       expect(syntheticKeyboardEvent.key, 'key');
       expect(syntheticKeyboardEvent.keyCode, 0);
@@ -420,16 +420,16 @@ main() {
 
         // keyboard event properties
         expect(e.altKey, isFalse);
-        expect(e.char, isNull);
+        expect(e.char, '');
         expect(e.ctrlKey, isFalse);
-        expect(e.locale, isNull);
-        expect(e.location, isNull);
-        expect(e.key, isNull);
+        expect(e.locale, '');
+        expect(e.location, 0);
+        expect(e.key, '');
         expect(e.metaKey, isFalse);
-        expect(e.repeat, isNull);
+        expect(e.repeat, isFalse);
         expect(e.shiftKey, isFalse);
-        expect(e.keyCode, isNull);
-        expect(e.charCode, isNull);
+        expect(e.keyCode, 0);
+        expect(e.charCode, 0);
       });
 
       group('merges values as expected', () {
@@ -585,7 +585,7 @@ main() {
         testSyntheticEventDefaults(e);
 
         // clipboard event properties
-        expect(e.data, isNull);
+        expect(e.data, '');
       });
 
       group('merges values as expected', () {
@@ -814,18 +814,18 @@ main() {
         testSyntheticEventDefaults(e);
 
         expect(e.altKey, isFalse);
-        expect(e.button, isNull);
-        expect(e.buttons, isNull);
-        expect(e.clientX, isNull);
-        expect(e.clientY, isNull);
+        expect(e.button, 0);
+        expect(e.buttons, 0);
+        expect(e.clientX, 0);
+        expect(e.clientY, 0);
         expect(e.ctrlKey, isFalse);
         expect(e.dataTransfer, isNull);
         expect(e.metaKey, isFalse);
-        expect(e.pageX, isNull);
-        expect(e.pageY, isNull);
+        expect(e.pageX, 0);
+        expect(e.pageY, 0);
         expect(e.relatedTarget, isNull);
-        expect(e.screenX, isNull);
-        expect(e.screenY, isNull);
+        expect(e.screenX, 0);
+        expect(e.screenY, 0);
         expect(e.shiftKey, isFalse);
       });
 
@@ -999,16 +999,16 @@ main() {
         final e = createSyntheticPointerEvent();
         testSyntheticEventDefaults(e);
 
-        expect(e.pointerId, isNull);
-        expect(e.width, isNull);
-        expect(e.height, isNull);
-        expect(e.pressure, isNull);
-        expect(e.tangentialPressure, isNull);
-        expect(e.tiltX, isNull);
-        expect(e.tiltY, isNull);
-        expect(e.twist, isNull);
-        expect(e.pointerType, isNull);
-        expect(e.isPrimary, isNull);
+        expect(e.pointerId, 0);
+        expect(e.width, 0);
+        expect(e.height, 0);
+        expect(e.pressure, 0);
+        expect(e.tangentialPressure, 0);
+        expect(e.tiltX, 0);
+        expect(e.tiltY, 0);
+        expect(e.twist, 0);
+        expect(e.pointerType, '');
+        expect(e.isPrimary, isFalse);
       });
 
       group('merges values as expected', () {
@@ -1163,6 +1163,14 @@ main() {
       });
 
       group('merges values as expected', () {
+        // TouchLists can't be constructed, so use distinct JS objects to stand in for them.
+        final baseChangedTouches = JSObject();
+        final baseTargetTouches = JSObject();
+        final baseTouches = JSObject();
+        final updatedChangedTouches = JSObject();
+        final updatedTargetTouches = JSObject();
+        final updatedTouches = JSObject();
+
         test('', () {
           final element = InputElement()
             ..name = 'test'
@@ -1181,21 +1189,21 @@ main() {
             timeStamp: 100,
             type: 'non-default',
             altKey: true,
-            changedTouches: testString + '1',
+            changedTouches: baseChangedTouches,
             ctrlKey: true,
             metaKey: true,
             shiftKey: true,
-            targetTouches: testString + '2',
-            touches: testString + '3',
+            targetTouches: baseTargetTouches,
+            touches: baseTouches,
           );
           testSyntheticEventBaseForMergeTests(baseEvent);
           expect(baseEvent.altKey, isTrue);
-          expect(baseEvent.changedTouches, testString + '1');
+          expect(baseEvent.changedTouches, baseChangedTouches);
           expect(baseEvent.ctrlKey, isTrue);
           expect(baseEvent.metaKey, isTrue);
           expect(baseEvent.shiftKey, isTrue);
-          expect(baseEvent.targetTouches, testString + '2');
-          expect(baseEvent.touches, testString + '3');
+          expect(baseEvent.targetTouches, baseTargetTouches);
+          expect(baseEvent.touches, baseTouches);
 
           final newElement = DivElement();
           final newEvent = createSyntheticTouchEvent(
@@ -1213,22 +1221,22 @@ main() {
             timeStamp: 200,
             type: 'updated non-default',
             altKey: false,
-            changedTouches: updatedTestString + '1',
+            changedTouches: updatedChangedTouches,
             ctrlKey: false,
             metaKey: false,
             shiftKey: false,
-            targetTouches: updatedTestString + '2',
-            touches: updatedTestString + '3',
+            targetTouches: updatedTargetTouches,
+            touches: updatedTouches,
           );
 
           testSyntheticEventBaseAfterMerge(newEvent);
           expect(newEvent.altKey, isFalse);
-          expect(newEvent.changedTouches, updatedTestString + '1');
+          expect(newEvent.changedTouches, updatedChangedTouches);
           expect(newEvent.ctrlKey, isFalse);
           expect(newEvent.metaKey, isFalse);
           expect(newEvent.shiftKey, isFalse);
-          expect(newEvent.targetTouches, updatedTestString + '2');
-          expect(newEvent.touches, updatedTestString + '3');
+          expect(newEvent.targetTouches, updatedTargetTouches);
+          expect(newEvent.touches, updatedTouches);
         });
 
         test('when the named parameters are null', () {
@@ -1249,31 +1257,31 @@ main() {
             timeStamp: 100,
             type: 'non-default',
             altKey: true,
-            changedTouches: testString + '1',
+            changedTouches: baseChangedTouches,
             ctrlKey: true,
             metaKey: true,
             shiftKey: true,
-            targetTouches: testString + '2',
-            touches: testString + '3',
+            targetTouches: baseTargetTouches,
+            touches: baseTouches,
           );
           testSyntheticEventBaseForMergeTests(baseEvent);
           expect(baseEvent.altKey, isTrue);
-          expect(baseEvent.changedTouches, testString + '1');
+          expect(baseEvent.changedTouches, baseChangedTouches);
           expect(baseEvent.ctrlKey, isTrue);
           expect(baseEvent.metaKey, isTrue);
           expect(baseEvent.shiftKey, isTrue);
-          expect(baseEvent.targetTouches, testString + '2');
-          expect(baseEvent.touches, testString + '3');
+          expect(baseEvent.targetTouches, baseTargetTouches);
+          expect(baseEvent.touches, baseTouches);
 
           final newEvent = createSyntheticTouchEvent(baseEvent: baseEvent);
           testSyntheticEventBaseForMergeTests(newEvent);
           expect(newEvent.altKey, isTrue);
-          expect(newEvent.changedTouches, testString + '1');
+          expect(newEvent.changedTouches, baseChangedTouches);
           expect(newEvent.ctrlKey, isTrue);
           expect(newEvent.metaKey, isTrue);
           expect(newEvent.shiftKey, isTrue);
-          expect(newEvent.targetTouches, testString + '2');
-          expect(newEvent.touches, testString + '3');
+          expect(newEvent.targetTouches, baseTargetTouches);
+          expect(newEvent.touches, baseTouches);
         });
       });
     });
@@ -1282,9 +1290,9 @@ main() {
       test('returns normally when no parameters are provided', () {
         final e = createSyntheticTransitionEvent();
         testSyntheticEventDefaults(e);
-        expect(e.propertyName, isNull);
-        expect(e.elapsedTime, isNull);
-        expect(e.pseudoElement, isNull);
+        expect(e.propertyName, '');
+        expect(e.elapsedTime, 0);
+        expect(e.pseudoElement, '');
       });
 
       group('merges values as expected', () {
@@ -1379,9 +1387,9 @@ main() {
       test('returns normally when no parameters are provided', () {
         final e = createSyntheticAnimationEvent();
         testSyntheticEventDefaults(e);
-        expect(e.animationName, isNull);
-        expect(e.elapsedTime, isNull);
-        expect(e.pseudoElement, isNull);
+        expect(e.animationName, '');
+        expect(e.elapsedTime, 0);
+        expect(e.pseudoElement, '');
       });
 
       group('merges values as expected', () {
@@ -1476,7 +1484,7 @@ main() {
       test('returns normally when no parameters are provided', () {
         final e = createSyntheticUIEvent();
         testSyntheticEventDefaults(e);
-        expect(e.detail, isNull);
+        expect(e.detail, 0);
         expect(e.view, isNull);
       });
 
@@ -1565,10 +1573,10 @@ main() {
       test('returns normally when no parameters are provided', () {
         final e = createSyntheticWheelEvent();
         testSyntheticEventDefaults(e);
-        expect(e.deltaX, isNull);
-        expect(e.deltaMode, isNull);
-        expect(e.deltaY, isNull);
-        expect(e.deltaZ, isNull);
+        expect(e.deltaX, 0);
+        expect(e.deltaMode, 0);
+        expect(e.deltaY, 0);
+        expect(e.deltaZ, 0);
       });
 
       group('merges values as expected', () {
