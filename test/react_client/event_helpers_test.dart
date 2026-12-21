@@ -1,17 +1,14 @@
-// ignore_for_file: avoid_implementing_value_types
-
 @TestOn('browser')
 library react.event_helpers_test;
 
 import 'dart:html';
+import 'dart:js_interop';
 import 'dart:js_util';
 
 import 'package:react/react.dart';
-import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/react_dom.dart';
 import 'package:react/react_test_utils.dart';
 import 'package:test/test.dart';
-import 'package:mocktail/mocktail.dart';
 
 main() {
   group('Synthetic event helpers', () {
@@ -101,31 +98,36 @@ main() {
     }
 
     test('wrapNativeKeyboardEvent', () {
-      final nativeKeyboardEvent = MockKeyboardEvent();
       final currentTarget = DivElement();
       final target = DivElement();
       final calls = <String>[];
 
-      when(() => nativeKeyboardEvent.bubbles).thenReturn(true);
-      when(() => nativeKeyboardEvent.cancelable).thenReturn(true);
-      when(() => nativeKeyboardEvent.currentTarget).thenReturn(currentTarget);
-      when(() => nativeKeyboardEvent.defaultPrevented).thenReturn(false);
-      when(nativeKeyboardEvent.preventDefault).thenAnswer((_) => calls.add('preventDefault'));
-      when(nativeKeyboardEvent.stopPropagation).thenAnswer((_) => calls.add('stopPropagation'));
-      when(() => nativeKeyboardEvent.eventPhase).thenReturn(0);
-      when(() => nativeKeyboardEvent.target).thenReturn(target);
-      when(() => nativeKeyboardEvent.timeStamp).thenReturn(0);
-      when(() => nativeKeyboardEvent.type).thenReturn('type');
-      when(() => nativeKeyboardEvent.altKey).thenReturn(false);
-      when(() => nativeKeyboardEvent.charCode).thenReturn(0);
-      when(() => nativeKeyboardEvent.ctrlKey).thenReturn(false);
-      when(() => nativeKeyboardEvent.location).thenReturn(0);
-      when(() => nativeKeyboardEvent.keyCode).thenReturn(0);
-      when(() => nativeKeyboardEvent.metaKey).thenReturn(false);
-      when(() => nativeKeyboardEvent.repeat).thenReturn(false);
-      when(() => nativeKeyboardEvent.shiftKey).thenReturn(false);
-
-      expect(nativeKeyboardEvent.defaultPrevented, isFalse);
+      final nativeKeyboardEvent = {
+        'bubbles': true,
+        'cancelable': true,
+        'currentTarget': currentTarget,
+        'defaultPrevented': false,
+        'preventDefault': () {
+          calls.add('preventDefault');
+        }.toJS,
+        'stopPropagation': () {
+          calls.add('stopPropagation');
+        }.toJS,
+        'eventPhase': 0,
+        'isTrusted': false,
+        'target': target,
+        'timeStamp': 0,
+        'type': 'type',
+        'altKey': false,
+        'charCode': 0,
+        'ctrlKey': false,
+        'location': 0,
+        'key': 'key',
+        'keyCode': 0,
+        'metaKey': false,
+        'repeat': false,
+        'shiftKey': false,
+      }.jsify();
 
       final syntheticKeyboardEvent = wrapNativeKeyboardEvent(nativeKeyboardEvent);
 
@@ -141,7 +143,7 @@ main() {
       expect(() => syntheticKeyboardEvent.stopPropagation(), returnsNormally);
       expect(calls, contains('stopPropagation'));
       expect(syntheticKeyboardEvent.eventPhase, 0);
-      expect(syntheticKeyboardEvent.isTrusted, isNull);
+      expect(syntheticKeyboardEvent.isTrusted, isFalse);
       expect(syntheticKeyboardEvent.nativeEvent, nativeKeyboardEvent);
       expect(syntheticKeyboardEvent.target, target);
       expect(syntheticKeyboardEvent.timeStamp, 0);
@@ -152,7 +154,7 @@ main() {
       expect(syntheticKeyboardEvent.ctrlKey, isFalse);
       expect(syntheticKeyboardEvent.locale, isNull);
       expect(syntheticKeyboardEvent.location, 0);
-      expect(syntheticKeyboardEvent.key, isNull);
+      expect(syntheticKeyboardEvent.key, 'key');
       expect(syntheticKeyboardEvent.keyCode, 0);
       expect(syntheticKeyboardEvent.metaKey, isFalse);
       expect(syntheticKeyboardEvent.repeat, isFalse);
@@ -160,35 +162,42 @@ main() {
     });
 
     test('wrapNativeMouseEvent', () {
-      final nativeMouseEvent = MockMouseEvent();
       final currentTarget = DivElement();
       final target = DivElement();
       final relatedTarget = DivElement();
       final calls = <String>[];
 
-      final dataTransfer = MockDataTransfer();
-      when(() => dataTransfer.dropEffect).thenReturn('move');
-
-      when(() => nativeMouseEvent.bubbles).thenReturn(true);
-      when(() => nativeMouseEvent.cancelable).thenReturn(true);
-      when(() => nativeMouseEvent.currentTarget).thenReturn(currentTarget);
-      when(() => nativeMouseEvent.defaultPrevented).thenReturn(false);
-      when(nativeMouseEvent.preventDefault).thenAnswer((_) => calls.add('preventDefault'));
-      when(nativeMouseEvent.stopPropagation).thenAnswer((_) => calls.add('stopPropagation'));
-      when(() => nativeMouseEvent.eventPhase).thenReturn(0);
-      when(() => nativeMouseEvent.target).thenReturn(target);
-      when(() => nativeMouseEvent.timeStamp).thenReturn(0);
-      when(() => nativeMouseEvent.type).thenReturn('type');
-      when(() => nativeMouseEvent.altKey).thenReturn(false);
-      when(() => nativeMouseEvent.button).thenReturn(0);
-      when(() => nativeMouseEvent.ctrlKey).thenReturn(false);
-      when(() => nativeMouseEvent.metaKey).thenReturn(false);
-      when(() => nativeMouseEvent.dataTransfer).thenReturn(dataTransfer);
-      when(() => nativeMouseEvent.relatedTarget).thenReturn(relatedTarget);
-      when(() => nativeMouseEvent.shiftKey).thenReturn(false);
-      when(() => nativeMouseEvent.client).thenReturn(Point(1, 2));
-      when(() => nativeMouseEvent.page).thenReturn(Point(3, 4));
-      when(() => nativeMouseEvent.screen).thenReturn(Point(5, 6));
+      final nativeMouseEvent = {
+        'bubbles': true,
+        'cancelable': true,
+        'currentTarget': currentTarget,
+        'defaultPrevented': false,
+        'preventDefault': () {
+          calls.add('preventDefault');
+        }.toJS,
+        'stopPropagation': () {
+          calls.add('stopPropagation');
+        }.toJS,
+        'eventPhase': 0,
+        'isTrusted': false,
+        'target': target,
+        'timeStamp': 0,
+        'type': 'type',
+        'altKey': false,
+        'button': 0,
+        'buttons': 0,
+        'ctrlKey': false,
+        'metaKey': false,
+        'dataTransfer': {'dropEffect': 'move'}.jsify(),
+        'relatedTarget': relatedTarget,
+        'shiftKey': false,
+        'clientX': 1,
+        'clientY': 2,
+        'pageX': 3,
+        'pageY': 4,
+        'screenX': 5,
+        'screenY': 6,
+      }.jsify();
 
       final syntheticMouseEvent = wrapNativeMouseEvent(nativeMouseEvent);
 
@@ -204,14 +213,14 @@ main() {
       expect(() => syntheticMouseEvent.stopPropagation(), returnsNormally);
       expect(calls, contains('stopPropagation'));
       expect(syntheticMouseEvent.eventPhase, 0);
-      expect(syntheticMouseEvent.isTrusted, isNull);
+      expect(syntheticMouseEvent.isTrusted, isFalse);
       expect(syntheticMouseEvent.nativeEvent, nativeMouseEvent);
       expect(syntheticMouseEvent.target, target);
       expect(syntheticMouseEvent.timeStamp, 0);
       expect(syntheticMouseEvent.type, 'type');
       expect(syntheticMouseEvent.altKey, isFalse);
       expect(syntheticMouseEvent.button, 0);
-      expect(syntheticMouseEvent.buttons, isNull);
+      expect(syntheticMouseEvent.buttons, 0);
       expect(syntheticMouseEvent.clientX, 1);
       expect(syntheticMouseEvent.clientY, 2);
       expect(syntheticMouseEvent.ctrlKey, isFalse);
@@ -220,7 +229,7 @@ main() {
       expect(syntheticMouseEvent.pageY, 4);
       // This getter returns an equivalent SyntheticDataTransfer,
       // so we can't just use equality here.
-      expect(syntheticMouseEvent.dataTransfer?.dropEffect, dataTransfer.dropEffect);
+      expect(syntheticMouseEvent.dataTransfer?.dropEffect, 'move');
       expect(syntheticMouseEvent.relatedTarget, relatedTarget);
       expect(syntheticMouseEvent.screenX, 5);
       expect(syntheticMouseEvent.screenY, 6);
@@ -845,7 +854,7 @@ main() {
             clientX: 100,
             clientY: 200,
             ctrlKey: true,
-            dataTransfer: jsifyAndAllowInterop({'dropEffect': testString}),
+            dataTransfer: {'dropEffect': testString}.jsify(),
             metaKey: true,
             pageX: 300,
             pageY: 400,
@@ -891,7 +900,7 @@ main() {
             clientX: 200,
             clientY: 300,
             ctrlKey: false,
-            dataTransfer: jsifyAndAllowInterop({'dropEffect': updatedTestString}),
+            dataTransfer: {'dropEffect': updatedTestString}.jsify(),
             metaKey: false,
             pageX: 400,
             pageY: 500,
@@ -941,7 +950,7 @@ main() {
             clientX: 100,
             clientY: 200,
             ctrlKey: true,
-            dataTransfer: jsifyAndAllowInterop({'dropEffect': testString}),
+            dataTransfer: {'dropEffect': testString}.jsify(),
             metaKey: true,
             pageX: 300,
             pageY: 400,
@@ -1703,18 +1712,6 @@ main() {
               () {
             expect(eventTypeTester(newObject() as SyntheticEvent), isFalse);
           });
-
-          test('when the argument is a mocked event object with no mocked `type` property, and does not throw', () {
-            // Typically consumers would mock a specific SyntheticEvent subtype, but creating null-safe mocks for those
-            // causes property checks like `_hasProperty('button')` in helper methods to return true in DDC
-            // (e.g., `.isMouseEvent` for a `MockSyntheticMouseEvent` would return true).
-            //
-            // We really just want to check the `type` behavior here, especially for non-null-safe mocks, so we'll use
-            // the generic MockSyntheticEvent.
-            //
-            // *See other test with similar note to this one.*
-            expect(eventTypeTester(MockSyntheticEvent()), isFalse);
-          });
         });
       }
 
@@ -1828,7 +1825,7 @@ main() {
             final e4 = createSyntheticMouseEvent(clientY: 10);
             expect(e4.isMouseEvent, isTrue);
 
-            final e5 = createSyntheticMouseEvent(dataTransfer: jsifyAndAllowInterop({'dropEffect': 'data'}));
+            final e5 = createSyntheticMouseEvent(dataTransfer: {'dropEffect': 'data'}.jsify());
             expect(e5.isMouseEvent, isTrue);
 
             final e6 = createSyntheticMouseEvent(pageX: 10);
@@ -2003,21 +2000,12 @@ main() {
         });
       });
 
-      // Regression test for Mock class behavior consumers rely on.
-      //
-      // Typically consumers would mock a specific SyntheticEvent subtype, but creating null-safe mocks for those
-      // causes property checks like `_hasProperty('button')` in helper methods to return true in DDC
-      // (e.g., `.isMouseEvent` for a `MockSyntheticMouseEvent` would return true).
-      //
-      // We really just want to check the `type` behavior here, especially for non-null-safe mocks, so we'll use
-      // the generic MockSyntheticEvent.
-      //
-      // *See other test with similar note to this one.*
-      test('checks types correctly for Mock objects with `type` mocked', () {
-        final mockEvent = MockSyntheticEvent();
-        when(() => mockEvent.type).thenReturn('click');
-        expect(mockEvent.isMouseEvent, isTrue);
-        expect(mockEvent.isKeyboardEvent, false);
+      // Consumers used to rely on this for mocked events with only `type` stubbed, which is no longer possible
+      // now that SyntheticEvent is an extension type, but partial fake events can still be passed around.
+      test('checks types correctly for event objects with only `type` set', () {
+        final partialEvent = {'type': 'click'}.jsify() as SyntheticEvent;
+        expect(partialEvent.isMouseEvent, isTrue);
+        expect(partialEvent.isKeyboardEvent, false);
       });
     });
 
@@ -2116,13 +2104,10 @@ main() {
   });
 }
 
-class MockDataTransfer extends Mock implements DataTransfer {}
-
-class MockKeyboardEvent extends Mock implements KeyboardEvent {}
-
-class MockMouseEvent extends Mock implements MouseEvent {}
-
-class MockSyntheticEvent extends Mock implements SyntheticEvent {}
+extension on Map {
+  /// Tighten return type on [NullableObjectUtilExtension.jsify].
+  JSObject jsify() => NullableObjectUtilExtension(this).jsify()! as JSObject;
+}
 
 enum SyntheticEventType {
   syntheticClipboardEvent,

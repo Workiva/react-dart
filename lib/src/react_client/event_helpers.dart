@@ -3,9 +3,9 @@ library react_client.event_helpers;
 
 import 'package:web/web.dart' as web;
 
+import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/src/react_client/synthetic_data_transfer.dart';
 import 'package:react/src/react_client/synthetic_event_wrappers.dart';
 
@@ -15,7 +15,7 @@ import 'package:react/src/react_client/synthetic_event_wrappers.dart';
 SyntheticKeyboardEvent wrapNativeKeyboardEvent(Object nativeEvent) {
   nativeEvent as web.KeyboardEvent;
 
-  return jsifyAndAllowInterop({
+  return {
     // SyntheticEvent fields
     'bubbles': nativeEvent.bubbles,
     'cancelable': nativeEvent.cancelable,
@@ -28,10 +28,15 @@ SyntheticKeyboardEvent wrapNativeKeyboardEvent(Object nativeEvent) {
     'timeStamp': nativeEvent.timeStamp,
     'type': nativeEvent.type,
     // SyntheticEvent methods
-    'stopPropagation': nativeEvent.stopPropagation,
-    'preventDefault': nativeEvent.preventDefault,
-    'persist': () {},
-    'isPersistent': () => true,
+    // Wrapped since external interop members can't be torn off.
+    'stopPropagation': () {
+      nativeEvent.stopPropagation();
+    }.toJS,
+    'preventDefault': () {
+      nativeEvent.preventDefault();
+    }.toJS,
+    'persist': _noop.toJS,
+    'isPersistent': _returnTrue.toJS,
     // SyntheticKeyboardEvent fields
     'altKey': nativeEvent.altKey,
     'char': String.fromCharCode(nativeEvent.charCode),
@@ -44,7 +49,7 @@ SyntheticKeyboardEvent wrapNativeKeyboardEvent(Object nativeEvent) {
     'shiftKey': nativeEvent.shiftKey,
     'keyCode': nativeEvent.keyCode,
     'charCode': nativeEvent.charCode,
-  }) as SyntheticKeyboardEvent;
+  }.jsify() as SyntheticKeyboardEvent;
 }
 
 /// Helper util that wraps a native [MouseEvent] in a [SyntheticMouseEvent].
@@ -53,7 +58,7 @@ SyntheticKeyboardEvent wrapNativeKeyboardEvent(Object nativeEvent) {
 SyntheticMouseEvent wrapNativeMouseEvent(Object nativeEvent) {
   nativeEvent as web.MouseEvent;
 
-  return jsifyAndAllowInterop({
+  return {
     // SyntheticEvent fields
     'bubbles': nativeEvent.bubbles,
     'cancelable': nativeEvent.cancelable,
@@ -66,10 +71,15 @@ SyntheticMouseEvent wrapNativeMouseEvent(Object nativeEvent) {
     'timeStamp': nativeEvent.timeStamp,
     'type': nativeEvent.type,
     // SyntheticEvent methods
-    'stopPropagation': nativeEvent.stopPropagation,
-    'preventDefault': nativeEvent.preventDefault,
-    'persist': () {},
-    'isPersistent': () => true,
+    // Wrapped since external interop members can't be torn off.
+    'stopPropagation': () {
+      nativeEvent.stopPropagation();
+    }.toJS,
+    'preventDefault': () {
+      nativeEvent.preventDefault();
+    }.toJS,
+    'persist': _noop.toJS,
+    'isPersistent': _returnTrue.toJS,
     // SyntheticMouseEvent fields
     'altKey': nativeEvent.altKey,
     'button': nativeEvent.button,
@@ -85,7 +95,7 @@ SyntheticMouseEvent wrapNativeMouseEvent(Object nativeEvent) {
     'screenX': nativeEvent.screenX,
     'screenY': nativeEvent.screenY,
     'shiftKey': nativeEvent.shiftKey,
-  }) as SyntheticMouseEvent;
+  }.jsify() as SyntheticMouseEvent;
 }
 
 /// If the consumer specifies a callback like `onChange` on one of our custom form components that are not *actually*
@@ -94,7 +104,7 @@ SyntheticMouseEvent wrapNativeMouseEvent(Object nativeEvent) {
 /// This helper method generates a "fake" [SyntheticFormEvent], with nothing but the `target` set to [element],
 /// `type` set to [type] and `timeStamp` set to the current time. All other arguments are `noop`, `false` or `null`.
 SyntheticFormEvent fakeSyntheticFormEvent(Object element, String type) {
-  return jsifyAndAllowInterop({
+  return {
     // SyntheticEvent fields
     'bubbles': false,
     'cancelable': false,
@@ -107,12 +117,16 @@ SyntheticFormEvent fakeSyntheticFormEvent(Object element, String type) {
     'timeStamp': DateTime.now().millisecondsSinceEpoch,
     'type': type,
     // SyntheticEvent methods
-    'stopPropagation': () {},
-    'preventDefault': () {},
-    'persist': () {},
-    'isPersistent': () => true,
-  }) as SyntheticFormEvent;
+    'stopPropagation': _noop.toJS,
+    'preventDefault': _noop.toJS,
+    'persist': _noop.toJS,
+    'isPersistent': _returnTrue.toJS,
+  }.jsify() as SyntheticFormEvent;
 }
+
+void _noop() {}
+
+bool _returnTrue() => true;
 
 Map<String, dynamic> _wrapBaseEventPropertiesInMap({
   SyntheticEvent? baseEvent,
@@ -134,8 +148,9 @@ Map<String, dynamic> _wrapBaseEventPropertiesInMap({
     'cancelable': cancelable ?? baseEvent?.cancelable ?? true,
     'currentTarget': currentTarget ?? baseEvent?.currentTarget,
     'defaultPrevented': defaultPrevented ?? baseEvent?.defaultPrevented ?? false,
-    'preventDefault': preventDefault ?? baseEvent?.preventDefault ?? () {},
-    'stopPropagation': stopPropagation ?? baseEvent?.stopPropagation ?? () {},
+    'preventDefault': (preventDefault ?? baseEvent?.preventDefault ?? _noop).toJS,
+    // The base event's `stopPropagation` is already a JS function, so it's copied as-is.
+    'stopPropagation': stopPropagation?.toJS ?? baseEvent?.stopPropagation ?? _noop.toJS,
     'eventPhase': eventPhase ?? baseEvent?.eventPhase,
     'isTrusted': isTrusted ?? baseEvent?.isTrusted ?? false,
     'nativeEvent': nativeEvent ?? baseEvent?.nativeEvent,
@@ -165,7 +180,7 @@ SyntheticEvent createSyntheticEvent({
   num? timeStamp,
   String? type,
 }) {
-  return jsifyAndAllowInterop(_wrapBaseEventPropertiesInMap(
+  return _wrapBaseEventPropertiesInMap(
     baseEvent: baseEvent,
     bubbles: bubbles,
     cancelable: cancelable,
@@ -179,7 +194,7 @@ SyntheticEvent createSyntheticEvent({
     target: target,
     timeStamp: timeStamp,
     type: type,
-  )) as SyntheticEvent;
+  ).jsify() as SyntheticEvent;
 }
 
 /// Returns a newly constructed [SyntheticClipboardEvent] instance.
@@ -203,7 +218,7 @@ SyntheticClipboardEvent createSyntheticClipboardEvent({
   String? type,
   Object? clipboardData,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -220,7 +235,7 @@ SyntheticClipboardEvent createSyntheticClipboardEvent({
       type: type,
     ),
     'clipboardData': clipboardData ?? baseEvent?.clipboardData,
-  }) as SyntheticClipboardEvent;
+  }.jsify() as SyntheticClipboardEvent;
 }
 
 /// Returns a newly constructed [SyntheticKeyboardEvent] instance.
@@ -254,7 +269,7 @@ SyntheticKeyboardEvent createSyntheticKeyboardEvent({
   num? keyCode,
   num? charCode,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -281,7 +296,7 @@ SyntheticKeyboardEvent createSyntheticKeyboardEvent({
     'metaKey': metaKey ?? baseEvent?.metaKey ?? false,
     'repeat': repeat ?? baseEvent?.repeat,
     'shiftKey': shiftKey ?? baseEvent?.shiftKey ?? false,
-  }) as SyntheticKeyboardEvent;
+  }.jsify() as SyntheticKeyboardEvent;
 }
 
 /// Returns a newly constructed [SyntheticCompositionEvent] instance.
@@ -305,7 +320,7 @@ SyntheticCompositionEvent createSyntheticCompositionEvent({
   String? type,
   String? data,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -322,7 +337,7 @@ SyntheticCompositionEvent createSyntheticCompositionEvent({
       type: type,
     ),
     'data': data ?? baseEvent?.data,
-  }) as SyntheticCompositionEvent;
+  }.jsify() as SyntheticCompositionEvent;
 }
 
 /// Returns a newly constructed [SyntheticFocusEvent] instance.
@@ -346,7 +361,7 @@ SyntheticFocusEvent createSyntheticFocusEvent({
   String? type,
   /*DOMEventTarget*/ Object? relatedTarget,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -363,7 +378,7 @@ SyntheticFocusEvent createSyntheticFocusEvent({
       type: type,
     ),
     'relatedTarget': relatedTarget ?? baseEvent?.relatedTarget,
-  }) as SyntheticFocusEvent;
+  }.jsify() as SyntheticFocusEvent;
 }
 
 /// Returns a newly constructed [SyntheticFormEvent] instance.
@@ -386,7 +401,7 @@ SyntheticFormEvent createSyntheticFormEvent({
   num? timeStamp,
   String? type,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -402,7 +417,7 @@ SyntheticFormEvent createSyntheticFormEvent({
       timeStamp: timeStamp,
       type: type,
     ),
-  }) as SyntheticFormEvent;
+  }.jsify() as SyntheticFormEvent;
 }
 
 /// Returns a newly constructed [SyntheticMouseEvent] instance.
@@ -439,7 +454,7 @@ SyntheticMouseEvent createSyntheticMouseEvent({
   num? screenY,
   bool? shiftKey,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -469,7 +484,7 @@ SyntheticMouseEvent createSyntheticMouseEvent({
     'screenX': screenX ?? baseEvent?.screenX,
     'screenY': screenY ?? baseEvent?.screenY,
     'shiftKey': shiftKey ?? baseEvent?.shiftKey ?? false,
-  }) as SyntheticMouseEvent;
+  }.jsify() as SyntheticMouseEvent;
 }
 
 /// Returns a newly constructed [SyntheticPointerEvent] instance.
@@ -502,7 +517,7 @@ SyntheticPointerEvent createSyntheticPointerEvent({
   String? pointerType,
   bool? isPrimary,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -528,7 +543,7 @@ SyntheticPointerEvent createSyntheticPointerEvent({
     'twist': twist ?? baseEvent?.twist,
     'pointerType': pointerType ?? baseEvent?.pointerType,
     'isPrimary': isPrimary ?? baseEvent?.isPrimary,
-  }) as SyntheticPointerEvent;
+  }.jsify() as SyntheticPointerEvent;
 }
 
 /// Returns a newly constructed [SyntheticTouchEvent] instance.
@@ -558,7 +573,7 @@ SyntheticTouchEvent createSyntheticTouchEvent({
   /*DOMTouchList*/ Object? targetTouches,
   /*DOMTouchList*/ Object? touches,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -581,7 +596,7 @@ SyntheticTouchEvent createSyntheticTouchEvent({
     'shiftKey': shiftKey ?? baseEvent?.shiftKey ?? false,
     'targetTouches': targetTouches ?? baseEvent?.targetTouches,
     'touches': touches ?? baseEvent?.touches,
-  }) as SyntheticTouchEvent;
+  }.jsify() as SyntheticTouchEvent;
 }
 
 /// Returns a newly constructed [SyntheticTransitionEvent] instance.
@@ -607,7 +622,7 @@ SyntheticTransitionEvent createSyntheticTransitionEvent({
   num? elapsedTime,
   String? pseudoElement,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -626,7 +641,7 @@ SyntheticTransitionEvent createSyntheticTransitionEvent({
     'propertyName': propertyName ?? baseEvent?.propertyName,
     'elapsedTime': elapsedTime ?? baseEvent?.elapsedTime,
     'pseudoElement': pseudoElement ?? baseEvent?.pseudoElement,
-  }) as SyntheticTransitionEvent;
+  }.jsify() as SyntheticTransitionEvent;
 }
 
 /// Returns a newly constructed [SyntheticAnimationEvent] instance.
@@ -652,7 +667,7 @@ SyntheticAnimationEvent createSyntheticAnimationEvent({
   num? elapsedTime,
   String? pseudoElement,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -671,7 +686,7 @@ SyntheticAnimationEvent createSyntheticAnimationEvent({
     'animationName': animationName ?? baseEvent?.animationName,
     'elapsedTime': elapsedTime ?? baseEvent?.elapsedTime,
     'pseudoElement': pseudoElement ?? baseEvent?.pseudoElement,
-  }) as SyntheticAnimationEvent;
+  }.jsify() as SyntheticAnimationEvent;
 }
 
 /// Returns a newly constructed [SyntheticUIEvent] instance.
@@ -696,7 +711,7 @@ SyntheticUIEvent createSyntheticUIEvent({
   num? detail,
   /*DOMAbstractView*/ Object? view,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -714,7 +729,7 @@ SyntheticUIEvent createSyntheticUIEvent({
     ),
     'detail': detail ?? baseEvent?.detail,
     'view': view ?? baseEvent?.view,
-  }) as SyntheticUIEvent;
+  }.jsify() as SyntheticUIEvent;
 }
 
 /// Returns a newly constructed [SyntheticWheelEvent] instance.
@@ -741,7 +756,7 @@ SyntheticWheelEvent createSyntheticWheelEvent({
   num? deltaY,
   num? deltaZ,
 }) {
-  return jsifyAndAllowInterop({
+  return {
     ..._wrapBaseEventPropertiesInMap(
       baseEvent: baseEvent,
       bubbles: bubbles,
@@ -761,7 +776,7 @@ SyntheticWheelEvent createSyntheticWheelEvent({
     'deltaMode': deltaMode ?? baseEvent?.deltaMode,
     'deltaY': deltaY ?? baseEvent?.deltaY,
     'deltaZ': deltaZ ?? baseEvent?.deltaZ,
-  }) as SyntheticWheelEvent;
+  }.jsify() as SyntheticWheelEvent;
 }
 
 extension SyntheticEventTypeHelpers on SyntheticEvent {
@@ -827,4 +842,9 @@ extension DataTransferHelper on SyntheticMouseEvent {
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/DragEvent/dataTransfer>
   SyntheticDataTransfer? get dataTransfer => syntheticDataTransferFactory(this['dataTransfer']);
+}
+
+extension on Map {
+  /// Tighten return type on [NullableObjectUtilExtension.jsify].
+  JSObject jsify() => NullableObjectUtilExtension(this).jsify()! as JSObject;
 }
