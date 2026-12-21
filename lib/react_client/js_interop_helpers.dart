@@ -110,13 +110,28 @@ JSObject _convertDataTree(Object data) {
         return convertedMap;
       })(),
       Iterable() => _convertedObjects[o] = o.map(_convert).toList().toJS,
-      Function() => _convertedObjects[o] = o.toJS,
+      Function() => jsifyFunction(o),
       Object() => o.toJSBox,
     };
   }
 
   return _convert(data)! as JSObject;
 }
+
+// FIXME is this really how we want to handle this?
+/// JSifies known function shapes to work around `.toJS` requiring static type info.
+JSFunction jsifyFunction(Function function) {
+  // Most common case: DOM event handler
+  if (function is JSAny? Function(JSObject)) return function.toJS;
+  // Common alternate formats
+  if (function is JSAny? Function()) return function.toJS;
+  if (function is JSAny? Function([JSObject])) return function.toJS;
+  if (function is JSAny? Function([JSObject, JSObject])) return function.toJS;
+
+  throw ArgumentError.value(function, 'function',
+      'Unsupported function type passed to jsifyFunction. Manually call `.toJS` on this function.');
+}
+
 
 /// Keeps track of functions found when converting JS props to Dart props.
 ///
