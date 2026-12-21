@@ -57,10 +57,10 @@ void convertRefValue2(
         // Call as dynamic to perform dynamic dispatch, since we can't cast to _CallbackRef<dynamic>,
         // and since calling with non-null values will fail at runtime due to the _CallbackRef<Null> typing.
         if (instance != null && instance.isA<JSObject>() && (instance as ReactComponent).dartComponent != null) {
-          return (ref as dynamic)(instance.dartComponent);
+          return (ref as dynamic)(instance.dartComponent) as JSAny;
         }
 
-        return (ref as dynamic)(instance);
+        return (ref as dynamic)(instance) as JSAny;
       }.toJS;
     }
   }

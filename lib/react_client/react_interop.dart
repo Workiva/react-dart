@@ -557,7 +557,11 @@ extension type InteropProps._(JsMap _) implements JsMap {
   /// which stores props as properties on this object.
   @Deprecated('Only used with the deprecated Component base class and not Component2,'
       ' which stores props as properties on this object.')
-  external ReactDartComponentInternal get internal;
+  ReactDartComponentInternal get internal => _internal.toDartObject;
+
+  @JS('internal')
+  external ExternalDartReference<ReactDartComponentInternal> get _internal;
+
   external JSAny? get key;
   external JSAny? get ref;
 
@@ -603,13 +607,18 @@ external Null get jsNull;
 
 /// A JS variable that can be used with Dart interop in order to force returning a JavaScript `undefined`.
 /// Use this if dart2js is possibly converting Dart `undefined` into `null`.
+// This annotation is necessaery for some reason
+@JS('jsUndefined')
 // ignore: prefer_void_to_null
 external Null get jsUndefined;
 
 /// Throws the error passed to it from Javascript.
 /// This allows us to catch the error in dart which re-dartifies the js errors/exceptions.
+// This wrapper avoids not being able to type external methods as Never.
+Never throwErrorFromJS(JSAny? error) => _throwErrorFromJS(error) as Never; // ignore: cast_nullable_to_non_nullable
+
 @JS('_throwErrorFromJS')
-external Never throwErrorFromJS(JSAny? error);
+external void _throwErrorFromJS(JSAny? error);
 
 @JS('React.__isDevelopment')
 external bool get _inReactDevMode;

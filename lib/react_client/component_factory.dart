@@ -148,10 +148,10 @@ class ReactDartComponentFactoryProxy<TComponent extends Component> extends React
           // Call as dynamic to perform dynamic dispatch, since we can't cast to CallbackRef<dynamic>,
           // and since calling with non-null values will fail at runtime due to the CallbackRef<Null> typing.
           if (instance != null && instance.isA<JSObject>() && (instance as ReactComponent).dartComponent != null) {
-            return (ref as dynamic)(instance.dartComponent);
+            return (ref as dynamic)(instance.dartComponent) as JSAny?;
           }
 
-          return (ref as dynamic)(instance);
+          return (ref as dynamic)(instance) as JSAny?;
         }.toJS;
       } else if (ref is Ref) {
         interopProps.ref = ref.jsRef;
@@ -389,7 +389,7 @@ ReactClass _wrapForwardRefFunctionComponent(DartForwardRefFunctionComponent dart
   // and throws if it gets `undefined`. `jsNull` is an interop variable that holds a JS `null` value
   // to force `null` as the return value if user returns a Dart `null`.
   // See: https://github.com/dart-lang/sdk/issues/27485
-  jsFunctionComponent(JsMap props, dynamic ref) =>
+  jsFunctionComponent(JsMap props, JSAny? ref) =>
       // ignore: invalid_use_of_visible_for_testing_member
       componentZone.run(() => JSReactNode.toJs(dartFunctionComponent(JsBackedMap.backedBy(props), ref)));
 
