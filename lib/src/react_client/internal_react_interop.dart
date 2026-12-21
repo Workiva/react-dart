@@ -155,3 +155,9 @@ extension type JsComponentConfig2._(JSObject _) implements JSObject {
     JsMap propTypes,
   });
 }
+
+// React composite component instances will be of type `ReactComponent`,
+// whereas DOM component instance will be of type `Element`.
+typedef JSComponentInstance = JSObject;
+
+typedef JSComponentType = JSAny;

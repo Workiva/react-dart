@@ -2,61 +2,60 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-@JS()
-library react.test_utils.simulate_wrappers;
+import 'dart:js_interop';
 
-import 'package:js/js.dart';
+import 'package:react/src/react_client/internal_react_interop.dart' show JSComponentInstance;
 
 @JS('React.addons.TestUtils.Simulate')
-abstract class Simulate {
-  external static void animationEnd(componentOrNode, [eventData]);
-  external static void animationIteration(componentOrNode, [eventData]);
-  external static void animationStart(componentOrNode, [eventData]);
-  external static void blur(componentOrNode, [eventData]);
-  external static void change(componentOrNode, [eventData]);
-  external static void click(componentOrNode, [eventData]);
-  external static void contextMenu(componentOrNode, [eventData]);
-  external static void copy(componentOrNode, [eventData]);
-  external static void compositionEnd(componentOrNode, [eventData]);
-  external static void compositionStart(componentOrNode, [eventData]);
-  external static void compositionUpdate(componentOrNode, [eventData]);
-  external static void cut(componentOrNode, [eventData]);
-  external static void doubleClick(componentOrNode, [eventData]);
-  external static void drag(componentOrNode, [eventData]);
-  external static void dragEnd(componentOrNode, [eventData]);
-  external static void dragEnter(componentOrNode, [eventData]);
-  external static void dragExit(componentOrNode, [eventData]);
-  external static void dragLeave(componentOrNode, [eventData]);
-  external static void dragOver(componentOrNode, [eventData]);
-  external static void dragStart(componentOrNode, [eventData]);
-  external static void drop(componentOrNode, [eventData]);
-  external static void focus(componentOrNode, [eventData]);
-  external static void gotPointerCapture(componentOrNode, [eventData]);
-  external static void input(componentOrNode, [eventData]);
-  external static void keyDown(componentOrNode, [eventData]);
-  external static void keyPress(componentOrNode, [eventData]);
-  external static void keyUp(componentOrNode, [eventData]);
-  external static void lostPointerCapture(componentOrNode, [eventData]);
-  external static void mouseDown(componentOrNode, [eventData]);
-  external static void mouseMove(componentOrNode, [eventData]);
-  external static void mouseOut(componentOrNode, [eventData]);
-  external static void mouseOver(componentOrNode, [eventData]);
-  external static void mouseUp(componentOrNode, [eventData]);
-  external static void pointerCancel(componentOrNode, [eventData]);
-  external static void pointerDown(componentOrNode, [eventData]);
-  external static void pointerEnter(componentOrNode, [eventData]);
-  external static void pointerLeave(componentOrNode, [eventData]);
-  external static void pointerMove(componentOrNode, [eventData]);
-  external static void pointerOut(componentOrNode, [eventData]);
-  external static void pointerOver(componentOrNode, [eventData]);
-  external static void pointerUp(componentOrNode, [eventData]);
-  external static void paste(componentOrNode, [eventData]);
-  external static void scroll(componentOrNode, [eventData]);
-  external static void submit(componentOrNode, [eventData]);
-  external static void touchCancel(componentOrNode, [eventData]);
-  external static void touchEnd(componentOrNode, [eventData]);
-  external static void touchMove(componentOrNode, [eventData]);
-  external static void touchStart(componentOrNode, [eventData]);
-  external static void transitionEnd(componentOrNode, [eventData]);
-  external static void wheel(componentOrNode, [eventData]);
+extension type Simulate._(JSObject _) {
+  external static void animationEnd(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void animationIteration(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void animationStart(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void blur(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void change(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void click(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void contextMenu(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void copy(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void compositionEnd(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void compositionStart(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void compositionUpdate(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void cut(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void doubleClick(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void drag(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void dragEnd(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void dragEnter(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void dragExit(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void dragLeave(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void dragOver(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void dragStart(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void drop(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void focus(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void gotPointerCapture(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void input(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void keyDown(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void keyPress(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void keyUp(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void lostPointerCapture(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void mouseDown(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void mouseMove(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void mouseOut(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void mouseOver(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void mouseUp(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void pointerCancel(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void pointerDown(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void pointerEnter(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void pointerLeave(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void pointerMove(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void pointerOut(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void pointerOver(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void pointerUp(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void paste(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void scroll(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void submit(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void touchCancel(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void touchEnd(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void touchMove(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void touchStart(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void transitionEnd(JSComponentInstance componentOrNode, [JSObject eventData]);
+  external static void wheel(JSComponentInstance componentOrNode, [JSObject eventData]);
 }

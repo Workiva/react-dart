@@ -11,11 +11,9 @@ import 'dart:js_interop_unsafe';
 import 'package:react/react_client.dart';
 import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/react_client/react_interop.dart';
+import 'package:react/src/react_client/internal_react_interop.dart' show JSComponentType, JSComponentInstance;
 import 'package:react/src/react_test_utils/simulate_wrappers.dart' as sw;
 
-// React composite component instances will be of type `ReactComponent`,
-// whereas DOM component instance will be of type `Element`.
-typedef JSComponentInstance = JSObject;
 
 
 // Notes
@@ -25,16 +23,15 @@ typedef JSComponentInstance = JSObject;
 //     This is dynamic since DOM components previously could be typed as ReactComponents.
 
 
-
 /// Returns the [ReactComponentFactoryProxy.type] of a given [componentFactory].
 ///
 /// * For DOM components, this with return the String corresponding to its tagName ('div', 'a', etc.).
 /// * For custom composite components React.createClass()-based components, this will return the [ReactClass].
-dynamic getComponentTypeV2(ReactComponentFactoryProxy componentFactory) => componentFactory.type;
+JSComponentType getComponentTypeV2(ReactComponentFactoryProxy componentFactory) => componentFactory.type;
 
 typedef ComponentTestFunction = bool Function(JSComponentInstance component);
 
-dynamic _jsifyEventData(Map? eventData) => jsifyAndAllowInterop(eventData ?? const {});
+JSObject _jsifyEventData(Map? eventData) => jsifyAndAllowInterop(eventData ?? const {});
 
 /// Event simulation interface.
 ///
