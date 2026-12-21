@@ -2,6 +2,7 @@
 library react_test_utils_test;
 
 import 'dart:html';
+import 'dart:js_interop';
 import 'dart:js_util';
 
 import 'package:react/react.dart';
@@ -56,7 +57,7 @@ void testUtils({
     });
 
     test('with context', () {
-      shallowRenderer.render(content, {});
+      shallowRenderer.render(content, {}.jsify());
     });
   });
 
