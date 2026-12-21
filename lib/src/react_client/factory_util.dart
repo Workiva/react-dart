@@ -1,9 +1,4 @@
-@JS()
-library react_client_factory_utils;
-
 import 'dart:js_interop';
-
-import 'package:js/js.dart';
 
 import 'package:react/react_client/component_factory.dart';
 import 'package:react/react_client/js_backed_map.dart';

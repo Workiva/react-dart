@@ -11,7 +11,6 @@ import 'dart:html';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:js/js_util.dart';
 import 'package:meta/meta.dart';
 import 'package:react/hooks.dart';
 import 'package:react/react.dart';
@@ -310,7 +309,7 @@ ReactComponentFactoryProxy memo2(ReactComponentFactoryProxy factory,
           return areEqual(dartPrevProps, dartNextProps);
         }).toJS;
   final hoc = React.memo(factory.type, _areEqual);
-  setProperty(hoc, 'dartComponentVersion', ReactDartComponentVersion.component2);
+  hoc['dartComponentVersion'] = ReactDartComponentVersion.component2.toJS;
 
   return ReactDartWrappedComponentFactoryProxy(hoc);
 }

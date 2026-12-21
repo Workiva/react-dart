@@ -2,8 +2,8 @@
 library react_client.event_helpers;
 
 import 'dart:html';
+import 'dart:js_interop_unsafe';
 
-import 'package:js/js_util.dart';
 import 'package:meta/meta.dart';
 import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/src/react_client/synthetic_data_transfer.dart';
@@ -780,7 +780,7 @@ extension SyntheticEventTypeHelpers on SyntheticEvent {
     return type != null && types.any(type.contains);
   }
 
-  bool _hasProperty(String propertyName) => hasProperty(this, propertyName);
+  bool _hasProperty(String propertyName) => has(propertyName);
 
   /// Uses Duck Typing to detect if the event instance is a [SyntheticClipboardEvent].
   bool get isClipboardEvent => _hasProperty('clipboardData') || _checkEventType(const ['copy', 'paste', 'cut']);
@@ -822,7 +822,7 @@ extension DataTransferHelper on SyntheticMouseEvent {
   /// The data that is transferred during a drag and drop interaction.
   ///
   /// See <https://developer.mozilla.org/en-US/docs/Web/API/DragEvent/dataTransfer>
-  SyntheticDataTransfer? get dataTransfer => syntheticDataTransferFactory(getProperty(this, 'dataTransfer'));
+  SyntheticDataTransfer? get dataTransfer => syntheticDataTransferFactory(this['dataTransfer']);
 }
 
 extension SafeNativeDataTransfer on MouseEvent {

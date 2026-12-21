@@ -3,7 +3,6 @@ library react_client.component_factory;
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:js/js_util.dart';
 import 'package:react/react.dart';
 import 'package:react/react_client.dart';
 import 'package:react/react_client/js_backed_map.dart';
@@ -398,6 +397,6 @@ ReactClass _wrapForwardRefFunctionComponent(DartForwardRefFunctionComponent dart
   }
   final jsForwardRefFunction = React.forwardRef(interopFunction);
   // ignore: invalid_use_of_protected_member
-  setProperty(jsForwardRefFunction, 'dartComponentVersion', ReactDartComponentVersion.component2);
+  jsForwardRefFunction['dartComponentVersion'] = ReactDartComponentVersion.component2.toJS;
   return jsForwardRefFunction;
 }
