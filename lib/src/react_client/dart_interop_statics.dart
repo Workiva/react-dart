@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:html';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
@@ -14,6 +13,8 @@ import 'package:react/src/react_client/js_react_node.dart';
 
 import 'package:react/src/react_client/private_utils.dart';
 import 'package:react/src/typedefs.dart';
+
+import 'package:web/web.dart' as web;
 
 import '../../react.dart';
 
@@ -37,7 +38,7 @@ final ReactDartInteropStatics dartInteropStatics = (() {
         final RefMethod getRef = (name) {
           final ref = (jsThis.refs! as JSObject).getProperty(name.toJS);
           if (ref == null) return null;
-          if (ref is Element) return ref;
+          if (ref.isA<web.Element>()) return ref;
           // Like the previous `is ReactComponent` check, this passes for any JS object,
           // so don't assume for sure that it's a ReactComponent.
           if (ref.isA<JSObject>()) return (ref as ReactComponent).dartComponent ?? ref;

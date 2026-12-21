@@ -1,5 +1,6 @@
-import 'dart:html';
 import 'dart:js_interop';
+
+import 'package:web/web.dart' as web;
 
 import 'package:react/react_client/bridge.dart';
 import 'package:react/react_client/js_backed_map.dart';
@@ -40,10 +41,10 @@ List<String> _filterSkipMethods(Iterable<String> methods) {
   }
 
   if (shouldWarn) {
-    window.console.warn('WARNING: Crucial lifecycle methods passed into '
+    web.console.warn('WARNING: Crucial lifecycle methods passed into '
         'skipMethods. shouldComponentUpdate, componentDidUpdate, and render '
         'cannot be skipped and will still be added to the new component. Please '
-        'remove them from skipMethods.');
+        'remove them from skipMethods.'.toJS);
   }
 
   return finalList;
