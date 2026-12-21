@@ -130,11 +130,7 @@ class JsBackedMap extends MapBase<dynamic, dynamic> {
 ///
 /// This class provides no functionality, and exists solely as a placeholder
 /// type for use in [JsBackedMap] and other related utilities.
-@JS()
-@anonymous
-extension type JsMap._(JSObject object) implements JSObject {
-  factory JsMap() => JsMap._(JSObject());
-}
+typedef JsMap = JSObject;
 
 /// Returns a JsMap version of [map], which will be either:
 ///
