@@ -8,6 +8,7 @@
 library react_client.react_interop;
 
 import 'package:react/src/react_client/js_react_node.dart';
+import 'package:react/src/typedefs.dart' show ReactNode;
 import 'package:web/web.dart' as web;
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
@@ -316,7 +317,7 @@ ReactComponentFactoryProxy memo2(ReactComponentFactoryProxy factory,
 
 abstract class ReactDom {
   static web.Element? findDOMNode(JSAny? object) => ReactDOM.findDOMNode(object);
-  static dynamic render(JSReactNode? component, web.Element element) => ReactDOM.render(component, element);
+  static dynamic render(ReactNode component, web.Element element) => ReactDOM.render(JSReactNode.toJs(component), element);
   static bool unmountComponentAtNode(web.Element element) => ReactDOM.unmountComponentAtNode(element);
 
   /// Returns a a portal that renders [children] into a [container].
@@ -326,7 +327,7 @@ abstract class ReactDom {
   /// [children] can be any renderable React child, such as a [ReactElement], [String], or fragment.
   ///
   /// See: <https://reactjs.org/docs/portals.html>
-  static ReactPortal createPortal(JSReactNode? children, web.Element container) => ReactDOM.createPortal(children, container);
+  static ReactPortal createPortal(ReactNode children, web.Element container) => ReactDOM.createPortal(JSReactNode.toJs(children), container);
 }
 
 @JS('ReactDOMServer')
