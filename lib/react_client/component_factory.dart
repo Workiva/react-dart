@@ -223,8 +223,8 @@ class ReactJsContextComponentFactoryProxy extends ReactJsComponentFactoryProxy {
       // TODO this is gross, maybe we have a version of generateChildren that doesn't jsify?
       final contextCallback = children.tryJsUnboxAs<Function>();
       if (contextCallback != null) {
-        children = JSReactNode((args) {
-          return contextCallback(DartValueWrapper.unwrapIfNeeded(args));
+        children = JSReactNode((JSAny? args) {
+          return DartValueWrapper.wrapIfNeeded(contextCallback(DartValueWrapper.unwrapIfNeeded(args)));
         }.toJS);
       }
     }
