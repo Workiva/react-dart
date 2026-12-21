@@ -65,6 +65,18 @@ class _DummyComponent2 extends Component2 {
   render() => null;
 }
 
+/// FIXME surely there's something better than this...
+final Expando<JSBoxedDartObject> _boxCache = Expando();
+
+extension<T extends Object> on Expando<T> {
+  T putIfAbsent(Object key, T Function() ifAbsent) {
+    final value = this[key];
+    if (value != null) return value;
+
+    return this[key] = ifAbsent();
+  }
+}
+
 /// A wrapper around a value that can't be stored in its raw form
 /// within a JS object (e.g., a Dart function).
 class DartValueWrapper {
@@ -73,16 +85,15 @@ class DartValueWrapper {
   const DartValueWrapper._(this.value);
 
   static JSAny? wrapIfNeeded(Object? value) {
-    if (value == null) return null;
-    // FIXME is this equivalent to the previous `!identical(allowInterop(value), value)` check?
-    if (value.isA<JSFunction>()) return value as JSFunction;
+    // Promote to non-null, preserve undefined.
+    if (value == null) return value as Null;
+    if (value.isA<JSAny>()) return value as JSAny;
 
-    // Can't box a JS object
-    if (value.isA<JSObject>()) return value as JSObject;
     return switch (value) {
       String() => value.toJS,
       bool() => value.toJS,
-      _ => value.toJSBox,
+      num() => value.toJS,
+      _ => _boxCache.putIfAbsent(value, () => value.toJSBox),
     };
   }
 
@@ -103,14 +114,15 @@ class DartValueWrapper {
   }
 
   static dynamic unwrapIfNeeded(JSAny? value) {
-    if (value == null) return null;
-
+    // Promote to non-null, preserve undefined.
+    if (value == null) return value as Null;
     if (value.isA<JSBoxedDartObject>()) {
       return (value as JSBoxedDartObject).toDart;
     }
     return switch (value) {
       JSString() => value.toDart,
       JSBoolean() => value.toDart,
+      JSNumber() => value.toDartDouble,
       _ => value,
     };
   }
