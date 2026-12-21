@@ -3,6 +3,9 @@ import 'dart:js_interop';
 @JS('Object.keys')
 external JSArray<JSString> objectKeysRaw(JSObject object);
 
+@JS('Object.assign')
+external T objectAssign<T extends JSObject>(T target, JSObject source1);
+
 List<String> objectKeys(JSObject object) => objectKeysRaw(object).toDartStringList;
 
 extension type JsPropertyDescriptor._(JSObject _) {

@@ -47,7 +47,7 @@ class JsBackedMap extends MapBase<dynamic, dynamic> {
   ///
   /// This is similar to [addAll], but for a JsMap instead of a JsBackedMap/Map.
   void addAllFromJs(JsMap jsOther) {
-    _Object.assign(jsObject, jsOther);
+    objectAssign(jsObject, jsOther);
   }
 
   // ----------------------------------
@@ -145,9 +145,4 @@ JsMap jsBackingMapOrJsCopy(Map map) {
   } else {
     return JsBackedMap.from(map).jsObject;
   }
-}
-
-@JS('Object')
-abstract class _Object {
-  external static void assign(JSObject to, JSObject from);
 }
