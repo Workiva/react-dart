@@ -151,7 +151,7 @@ Map<String, dynamic> _wrapBaseEventPropertiesInMap({
     'preventDefault': (preventDefault ?? baseEvent?.preventDefault ?? _noop).toJS,
     // The base event's `stopPropagation` is already a JS function, so it's copied as-is.
     'stopPropagation': stopPropagation?.toJS ?? baseEvent?.stopPropagation ?? _noop.toJS,
-    'eventPhase': eventPhase ?? baseEvent?.eventPhase,
+    'eventPhase': eventPhase ?? baseEvent?.eventPhase ?? web.Event.AT_TARGET,
     'isTrusted': isTrusted ?? baseEvent?.isTrusted ?? false,
     'nativeEvent': nativeEvent ?? baseEvent?.nativeEvent,
     'target': target ?? baseEvent?.target,

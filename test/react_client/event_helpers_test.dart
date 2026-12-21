@@ -32,11 +32,11 @@ main() {
       expect(event.type, isNotNull,
           reason: 'The implementation (i.e. value) does not matter, but this should be a non-empty value');
       expect(event.timeStamp, 0);
+      expect(event.eventPhase, Event.AT_TARGET);
 
       // Null defaults
       expect(event.currentTarget, isNull);
       expect(event.nativeEvent, isNull);
-      expect(event.eventPhase, isNull);
       expect(event.target, isNull);
 
       // Function properties
