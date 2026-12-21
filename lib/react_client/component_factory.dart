@@ -45,7 +45,7 @@ JSReactNode? listifyAndJsifyChildren(ReactNode children) => JSReactNode.toJs(lis
 Map unconvertJsProps(/* ReactElement|ReactComponent */ instance) {
   // Read `props` via `getProperty` rather than a dynamic `instance.props`, which dart2js has to treat as
   // potentially targeting every `props` member in the program, slowing down global type inference.
-  final props = Map.from(JsBackedMap.backedBy((instance as JSObject).getProperty<JsMap>('props'.toJS)));
+  final props = Map<Object?, Object?>.from(JsBackedMap.backedBy((instance as JSObject).getProperty<JsMap>('props'.toJS)));
 
   // Catch if a Dart component has been passed in. Component (version 1) can be identified by having the "internal"
   // prop. Component2, however, does not have that but can be detected by checking whether or not the style prop is a
@@ -60,6 +60,13 @@ Map unconvertJsProps(/* ReactElement|ReactComponent */ instance) {
   final style = props['style'];
   if (style != null) {
     props['style'] = Map<String, dynamic>.from(JsBackedMap.backedBy(style as JsMap));
+  }
+
+  // Unwrap toJs'd functions.
+  for (final MapEntry(:key, :value) in props.entries) {
+    if (value != null && value.isA<JSExportedDartFunction>()) {
+      props[key] = (value as JSExportedDartFunction).toDart;
+    }
   }
 
   return props;
