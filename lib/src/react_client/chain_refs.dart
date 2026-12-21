@@ -29,13 +29,13 @@ import '../../react.dart' as react;
 ///   });
 /// });
 /// ```
-dynamic chainRefs(dynamic ref1, dynamic ref2) {
+Object? chainRefs(Object? ref1, Object? ref2) {
   return chainRefList([ref1, ref2]);
 }
 
 /// Like [chainRefs], but takes in a list of [refs].
-dynamic chainRefList(List<dynamic> refs) {
-  final nonNullRefs = refs.where((ref) => ref != null).toList(growable: false);
+Object? chainRefList(List<Object?> refs) {
+  final nonNullRefs = refs.nonNulls.toList(growable: false);
 
   // Wrap in an assert so iteration doesn't take place unnecessarily
   assert(() {
