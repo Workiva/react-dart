@@ -644,8 +644,8 @@ JSFunction<JSAny? Function()> _wrapSideEffect(dynamic Function() sideEffect) {
   JSAny? wrappedSideEffect() {
     final cleanup = sideEffect();
     if (cleanup is Function) {
-      assert(cleanup is JSAny Function(), 'must have JSify-able return value (such as void)');
-      return (cleanup as JSAny Function()).toJS;
+      assert(cleanup is JSAny? Function(), 'must have JSify-able return value (such as void)');
+      return (cleanup as JSAny? Function()).toJS;
     }
 
     /// When no cleanup function is returned, [sideEffect] returns undefined.
