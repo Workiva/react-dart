@@ -248,7 +248,7 @@ void domEventHandlerWrappingTests(
         element,
         jsifyAndAllowInterop({
           jsCloned.eventPropKey: (event) => events[jsCloned] = event,
-        }) as JsMap,
+        }),
       );
 
       element = React.cloneElement(
