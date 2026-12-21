@@ -136,18 +136,7 @@ StateHook<T> useStateLazy<T>(T Function() init) =>
 ///
 /// See: <https://reactjs.org/docs/hooks-effect.html#tip-optimizing-performance-by-skipping-effects>.
 void useEffect(dynamic Function() sideEffect, [List<Object?>? dependencies]) {
-  final wrappedSideEffect = () {
-    final cleanup = sideEffect();
-    if (cleanup is Function) {
-      assert(cleanup is JSAny Function(), 'must have JSify-able return value (such as void)');
-      return (cleanup as JSAny Function()).toJS;
-    }
-
-    /// When no cleanup function is returned, [sideEffect] returns undefined.
-    return jsUndefined;
-  }.toJS;
-
-  return React.useEffect(wrappedSideEffect, _jsifyDependencies(dependencies));
+  return React.useEffect(_wrapSideEffect(sideEffect), _jsifyDependencies(dependencies));
 }
 
 /// The return value of [useReducer].
@@ -506,17 +495,7 @@ T useMemo<T>(T Function() createFunction, [List<dynamic>? dependencies]) =>
 ///
 /// Learn more: <https://reactjs.org/docs/hooks-reference.html#uselayouteffect>.
 void useLayoutEffect(dynamic Function() sideEffect, [List<Object?>? dependencies]) {
-  final wrappedSideEffect = () {
-    final result = sideEffect();
-    if (result is Function) {
-      return result.toJS;
-    }
-
-    /// When no cleanup function is returned, [sideEffect] returns undefined.
-    return jsUndefined;
-  }.toJS;
-
-  return React.useLayoutEffect(wrappedSideEffect, _jsifyDependencies(dependencies));
+  return React.useLayoutEffect(_wrapSideEffect(sideEffect), _jsifyDependencies(dependencies));
 }
 
 /// Customizes the [ref] value that is exposed to parent components when using [forwardRef2] by setting `ref.current`
@@ -659,6 +638,20 @@ dynamic useDebugValue<T>(T value, [dynamic Function(T)? format]) {
     return DartValueWrapper.unwrapIfNeeded(React.useDebugValue(DartValueWrapper.wrapIfNeeded(value)));
   }
   return DartValueWrapper.unwrapIfNeeded(React.useDebugValue(DartValueWrapper.wrapIfNeeded(value), ((JSAny? value) => DartValueWrapper.wrapIfNeeded(format(DartValueWrapper.unwrapIfNeeded(value)))).toJS));
+}
+
+JSFunction<JSAny? Function()> _wrapSideEffect(dynamic Function() sideEffect) {
+  JSAny? wrappedSideEffect() {
+    final cleanup = sideEffect();
+    if (cleanup is Function) {
+      assert(cleanup is JSAny Function(), 'must have JSify-able return value (such as void)');
+      return (cleanup as JSAny Function()).toJS;
+    }
+
+    /// When no cleanup function is returned, [sideEffect] returns undefined.
+    return jsUndefined;
+  }
+  return wrappedSideEffect.toJS;
 }
 
 /// Converts hook [dependencies] to a JS array for React.
