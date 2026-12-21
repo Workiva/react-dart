@@ -143,7 +143,7 @@ class Ref<T> {
 
     // Note: this ReactComponent check will pass for many types of JS objects,
     // so don't assume for sure that it's a ReactComponent
-    if (jsCurrent != null && jsCurrent.isA<JSObject>() && jsCurrent.isA<web.Element>()) {
+    if (jsCurrent != null && !jsCurrent.isA<web.Element>() && jsCurrent.isA<JSObject>()) {
       final dartCurrent = (jsCurrent as ReactComponent).dartComponent;
 
       if (dartCurrent != null) {
