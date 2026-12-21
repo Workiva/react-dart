@@ -6,6 +6,7 @@ import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/src/react_client/internal_react_interop.dart';
 import 'package:react/src/react_client/js_react_node.dart';
+import 'package:react/src/react_client/private_utils.dart';
 import 'package:react/src/typedefs.dart';
 
 /// Converts a list of variadic children arguments to children that should be passed to ReactJS.
@@ -60,7 +61,8 @@ void convertRefValue2(
           return (ref as dynamic)(instance.dartComponent) as JSAny?;
         }
 
-        return (ref as dynamic)(instance) as JSAny?;
+        // Need to unwrap imperative handle values
+        return (ref as dynamic)(DartValueWrapper.unwrapIfNeeded(instance)) as JSAny?;
       }.toJS;
     }
   }
