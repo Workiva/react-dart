@@ -46,68 +46,68 @@ dynamic _jsifyEventData(Map? eventData) => jsifyAndAllowInterop(eventData ?? con
 /// This should include all events documented at:
 /// https://reactjs.org/docs/events.html
 class Simulate {
-  static void animationEnd(JSComponentInstance node, [Map? eventData]) =>
+  static void animationEnd(dynamic node, [Map? eventData]) =>
       sw.Simulate.animationEnd(node, _jsifyEventData(eventData));
-  static void animationIteration(JSComponentInstance node, [Map? eventData]) =>
+  static void animationIteration(dynamic node, [Map? eventData]) =>
       sw.Simulate.animationIteration(node, _jsifyEventData(eventData));
-  static void animationStart(JSComponentInstance node, [Map? eventData]) =>
+  static void animationStart(dynamic node, [Map? eventData]) =>
       sw.Simulate.animationStart(node, _jsifyEventData(eventData));
-  static void blur(JSComponentInstance node, [Map? eventData]) => sw.Simulate.blur(node, _jsifyEventData(eventData));
-  static void change(JSComponentInstance node, [Map? eventData]) => sw.Simulate.change(node, _jsifyEventData(eventData));
-  static void click(JSComponentInstance node, [Map? eventData]) => sw.Simulate.click(node, _jsifyEventData(eventData));
-  static void contextMenu(JSComponentInstance node, [Map? eventData]) => sw.Simulate.contextMenu(node, _jsifyEventData(eventData));
-  static void copy(JSComponentInstance node, [Map? eventData]) => sw.Simulate.copy(node, _jsifyEventData(eventData));
-  static void compositionEnd(JSComponentInstance node, [Map? eventData]) =>
+  static void blur(dynamic node, [Map? eventData]) => sw.Simulate.blur(node, _jsifyEventData(eventData));
+  static void change(dynamic node, [Map? eventData]) => sw.Simulate.change(node, _jsifyEventData(eventData));
+  static void click(dynamic node, [Map? eventData]) => sw.Simulate.click(node, _jsifyEventData(eventData));
+  static void contextMenu(dynamic node, [Map? eventData]) => sw.Simulate.contextMenu(node, _jsifyEventData(eventData));
+  static void copy(dynamic node, [Map? eventData]) => sw.Simulate.copy(node, _jsifyEventData(eventData));
+  static void compositionEnd(dynamic node, [Map? eventData]) =>
       sw.Simulate.compositionEnd(node, _jsifyEventData(eventData));
-  static void compositionStart(JSComponentInstance node, [Map? eventData]) =>
+  static void compositionStart(dynamic node, [Map? eventData]) =>
       sw.Simulate.compositionStart(node, _jsifyEventData(eventData));
-  static void compositionUpdate(JSComponentInstance node, [Map? eventData]) =>
+  static void compositionUpdate(dynamic node, [Map? eventData]) =>
       sw.Simulate.compositionUpdate(node, _jsifyEventData(eventData));
-  static void cut(JSComponentInstance node, [Map? eventData]) => sw.Simulate.cut(node, _jsifyEventData(eventData));
-  static void doubleClick(JSComponentInstance node, [Map? eventData]) => sw.Simulate.doubleClick(node, _jsifyEventData(eventData));
-  static void drag(JSComponentInstance node, [Map? eventData]) => sw.Simulate.drag(node, _jsifyEventData(eventData));
-  static void dragEnd(JSComponentInstance node, [Map? eventData]) => sw.Simulate.dragEnd(node, _jsifyEventData(eventData));
-  static void dragEnter(JSComponentInstance node, [Map? eventData]) => sw.Simulate.dragEnter(node, _jsifyEventData(eventData));
-  static void dragExit(JSComponentInstance node, [Map? eventData]) => sw.Simulate.dragExit(node, _jsifyEventData(eventData));
-  static void dragLeave(JSComponentInstance node, [Map? eventData]) => sw.Simulate.dragLeave(node, _jsifyEventData(eventData));
-  static void dragOver(JSComponentInstance node, [Map? eventData]) => sw.Simulate.dragOver(node, _jsifyEventData(eventData));
-  static void dragStart(JSComponentInstance node, [Map? eventData]) => sw.Simulate.dragStart(node, _jsifyEventData(eventData));
-  static void drop(JSComponentInstance node, [Map? eventData]) => sw.Simulate.drop(node, _jsifyEventData(eventData));
-  static void focus(JSComponentInstance node, [Map? eventData]) => sw.Simulate.focus(node, _jsifyEventData(eventData));
-  static void gotPointerCapture(JSComponentInstance node, [Map? eventData]) =>
+  static void cut(dynamic node, [Map? eventData]) => sw.Simulate.cut(node, _jsifyEventData(eventData));
+  static void doubleClick(dynamic node, [Map? eventData]) => sw.Simulate.doubleClick(node, _jsifyEventData(eventData));
+  static void drag(dynamic node, [Map? eventData]) => sw.Simulate.drag(node, _jsifyEventData(eventData));
+  static void dragEnd(dynamic node, [Map? eventData]) => sw.Simulate.dragEnd(node, _jsifyEventData(eventData));
+  static void dragEnter(dynamic node, [Map? eventData]) => sw.Simulate.dragEnter(node, _jsifyEventData(eventData));
+  static void dragExit(dynamic node, [Map? eventData]) => sw.Simulate.dragExit(node, _jsifyEventData(eventData));
+  static void dragLeave(dynamic node, [Map? eventData]) => sw.Simulate.dragLeave(node, _jsifyEventData(eventData));
+  static void dragOver(dynamic node, [Map? eventData]) => sw.Simulate.dragOver(node, _jsifyEventData(eventData));
+  static void dragStart(dynamic node, [Map? eventData]) => sw.Simulate.dragStart(node, _jsifyEventData(eventData));
+  static void drop(dynamic node, [Map? eventData]) => sw.Simulate.drop(node, _jsifyEventData(eventData));
+  static void focus(dynamic node, [Map? eventData]) => sw.Simulate.focus(node, _jsifyEventData(eventData));
+  static void gotPointerCapture(dynamic node, [Map? eventData]) =>
       sw.Simulate.gotPointerCapture(node, _jsifyEventData(eventData));
-  static void input(JSComponentInstance node, [Map? eventData]) => sw.Simulate.input(node, _jsifyEventData(eventData));
-  static void keyDown(JSComponentInstance node, [Map? eventData]) => sw.Simulate.keyDown(node, _jsifyEventData(eventData));
-  static void keyPress(JSComponentInstance node, [Map? eventData]) => sw.Simulate.keyPress(node, _jsifyEventData(eventData));
-  static void keyUp(JSComponentInstance node, [Map? eventData]) => sw.Simulate.keyUp(node, _jsifyEventData(eventData));
-  static void lostPointerCapture(JSComponentInstance node, [Map? eventData]) =>
+  static void input(dynamic node, [Map? eventData]) => sw.Simulate.input(node, _jsifyEventData(eventData));
+  static void keyDown(dynamic node, [Map? eventData]) => sw.Simulate.keyDown(node, _jsifyEventData(eventData));
+  static void keyPress(dynamic node, [Map? eventData]) => sw.Simulate.keyPress(node, _jsifyEventData(eventData));
+  static void keyUp(dynamic node, [Map? eventData]) => sw.Simulate.keyUp(node, _jsifyEventData(eventData));
+  static void lostPointerCapture(dynamic node, [Map? eventData]) =>
       sw.Simulate.lostPointerCapture(node, _jsifyEventData(eventData));
-  static void mouseDown(JSComponentInstance node, [Map? eventData]) => sw.Simulate.mouseDown(node, _jsifyEventData(eventData));
-  static void mouseMove(JSComponentInstance node, [Map? eventData]) => sw.Simulate.mouseMove(node, _jsifyEventData(eventData));
-  static void mouseOut(JSComponentInstance node, [Map? eventData]) => sw.Simulate.mouseOut(node, _jsifyEventData(eventData));
-  static void mouseOver(JSComponentInstance node, [Map? eventData]) => sw.Simulate.mouseOver(node, _jsifyEventData(eventData));
-  static void mouseUp(JSComponentInstance node, [Map? eventData]) => sw.Simulate.mouseUp(node, _jsifyEventData(eventData));
-  static void pointerCancel(JSComponentInstance node, [Map? eventData]) =>
+  static void mouseDown(dynamic node, [Map? eventData]) => sw.Simulate.mouseDown(node, _jsifyEventData(eventData));
+  static void mouseMove(dynamic node, [Map? eventData]) => sw.Simulate.mouseMove(node, _jsifyEventData(eventData));
+  static void mouseOut(dynamic node, [Map? eventData]) => sw.Simulate.mouseOut(node, _jsifyEventData(eventData));
+  static void mouseOver(dynamic node, [Map? eventData]) => sw.Simulate.mouseOver(node, _jsifyEventData(eventData));
+  static void mouseUp(dynamic node, [Map? eventData]) => sw.Simulate.mouseUp(node, _jsifyEventData(eventData));
+  static void pointerCancel(dynamic node, [Map? eventData]) =>
       sw.Simulate.pointerCancel(node, _jsifyEventData(eventData));
-  static void pointerDown(JSComponentInstance node, [Map? eventData]) => sw.Simulate.pointerDown(node, _jsifyEventData(eventData));
-  static void pointerEnter(JSComponentInstance node, [Map? eventData]) =>
+  static void pointerDown(dynamic node, [Map? eventData]) => sw.Simulate.pointerDown(node, _jsifyEventData(eventData));
+  static void pointerEnter(dynamic node, [Map? eventData]) =>
       sw.Simulate.pointerEnter(node, _jsifyEventData(eventData));
-  static void pointerLeave(JSComponentInstance node, [Map? eventData]) =>
+  static void pointerLeave(dynamic node, [Map? eventData]) =>
       sw.Simulate.pointerLeave(node, _jsifyEventData(eventData));
-  static void pointerMove(JSComponentInstance node, [Map? eventData]) => sw.Simulate.pointerMove(node, _jsifyEventData(eventData));
-  static void pointerOut(JSComponentInstance node, [Map? eventData]) => sw.Simulate.pointerOut(node, _jsifyEventData(eventData));
-  static void pointerOver(JSComponentInstance node, [Map? eventData]) => sw.Simulate.pointerOver(node, _jsifyEventData(eventData));
-  static void pointerUp(JSComponentInstance node, [Map? eventData]) => sw.Simulate.pointerUp(node, _jsifyEventData(eventData));
-  static void paste(JSComponentInstance node, [Map? eventData]) => sw.Simulate.paste(node, _jsifyEventData(eventData));
-  static void scroll(JSComponentInstance node, [Map? eventData]) => sw.Simulate.scroll(node, _jsifyEventData(eventData));
-  static void submit(JSComponentInstance node, [Map? eventData]) => sw.Simulate.submit(node, _jsifyEventData(eventData));
-  static void touchCancel(JSComponentInstance node, [Map? eventData]) => sw.Simulate.touchCancel(node, _jsifyEventData(eventData));
-  static void touchEnd(JSComponentInstance node, [Map? eventData]) => sw.Simulate.touchEnd(node, _jsifyEventData(eventData));
-  static void touchMove(JSComponentInstance node, [Map? eventData]) => sw.Simulate.touchMove(node, _jsifyEventData(eventData));
-  static void touchStart(JSComponentInstance node, [Map? eventData]) => sw.Simulate.touchStart(node, _jsifyEventData(eventData));
-  static void transitionEnd(JSComponentInstance node, [Map? eventData]) =>
+  static void pointerMove(dynamic node, [Map? eventData]) => sw.Simulate.pointerMove(node, _jsifyEventData(eventData));
+  static void pointerOut(dynamic node, [Map? eventData]) => sw.Simulate.pointerOut(node, _jsifyEventData(eventData));
+  static void pointerOver(dynamic node, [Map? eventData]) => sw.Simulate.pointerOver(node, _jsifyEventData(eventData));
+  static void pointerUp(dynamic node, [Map? eventData]) => sw.Simulate.pointerUp(node, _jsifyEventData(eventData));
+  static void paste(dynamic node, [Map? eventData]) => sw.Simulate.paste(node, _jsifyEventData(eventData));
+  static void scroll(dynamic node, [Map? eventData]) => sw.Simulate.scroll(node, _jsifyEventData(eventData));
+  static void submit(dynamic node, [Map? eventData]) => sw.Simulate.submit(node, _jsifyEventData(eventData));
+  static void touchCancel(dynamic node, [Map? eventData]) => sw.Simulate.touchCancel(node, _jsifyEventData(eventData));
+  static void touchEnd(dynamic node, [Map? eventData]) => sw.Simulate.touchEnd(node, _jsifyEventData(eventData));
+  static void touchMove(dynamic node, [Map? eventData]) => sw.Simulate.touchMove(node, _jsifyEventData(eventData));
+  static void touchStart(dynamic node, [Map? eventData]) => sw.Simulate.touchStart(node, _jsifyEventData(eventData));
+  static void transitionEnd(dynamic node, [Map? eventData]) =>
       sw.Simulate.transitionEnd(node, _jsifyEventData(eventData));
-  static void wheel(JSComponentInstance node, [Map? eventData]) => sw.Simulate.wheel(node, _jsifyEventData(eventData));
+  static void wheel(dynamic node, [Map? eventData]) => sw.Simulate.wheel(node, _jsifyEventData(eventData));
 }
 
 /// Traverse all components in tree and accumulate all components where
