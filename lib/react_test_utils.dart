@@ -112,8 +112,10 @@ class Simulate {
 /// used as a primitive for other test utils
 ///
 /// Included in Dart for completeness
+List<dynamic> findAllInRenderedTree(dynamic tree, ComponentTestFunction test) => _findAllInRenderedTree(tree, test);
+
 @JS('React.addons.TestUtils.findAllInRenderedTree')
-external List<dynamic> findAllInRenderedTree(JSComponentInstance tree, ComponentTestFunction test);
+external List<dynamic> _findAllInRenderedTree(JSComponentInstance tree, ComponentTestFunction test);
 
 /// Like scryRenderedDOMComponentsWithClass() but expects there to be one
 /// result, and returns that one result, or throws exception if there is
