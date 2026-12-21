@@ -70,7 +70,9 @@ class Component2BridgeImpl extends Component2Bridge {
     if (callback == null) {
       component.jsThis.forceUpdate();
     } else {
-      component.jsThis.forceUpdate(callback.toJS);
+      component.jsThis.forceUpdate(() {
+       callback();
+      }.toJS);
     }
   }
 
@@ -84,7 +86,7 @@ class Component2BridgeImpl extends Component2Bridge {
     if (callback == null) {
       component.jsThis.setState(firstArg);
     } else {
-      component.jsThis.setState(firstArg, ([_]) {
+      component.jsThis.setState(firstArg, ([JSAny? _]) {
         callback();
       }.toJS);
     }
@@ -92,7 +94,7 @@ class Component2BridgeImpl extends Component2Bridge {
 
   @override
   void setStateWithUpdater(Component2 component, StateUpdaterCallback stateUpdater, SetStateCallback? callback) {
-    final firstArg = (JsMap jsPrevState, JsMap jsProps, [_]) {
+    final firstArg = (JsMap jsPrevState, JsMap jsProps, [JSAny? _]) {
       final value = stateUpdater(
         JsBackedMap.backedBy(jsPrevState),
         JsBackedMap.backedBy(jsProps),
@@ -104,7 +106,7 @@ class Component2BridgeImpl extends Component2Bridge {
     if (callback == null) {
       component.jsThis.setState(firstArg);
     } else {
-      component.jsThis.setState(firstArg, ([_]) {
+      component.jsThis.setState(firstArg, ([JSAny? _]) {
         callback();
       }.toJS);
     }
@@ -115,7 +117,7 @@ class Component2BridgeImpl extends Component2Bridge {
       covariant Component2 component, covariant Map<String, /*PropValidator<Map>*/ Function> propTypes) {
     return JsBackedMap.from(propTypes.map((propKey, validator) {
       // Wraps the propValidator methods that users provide in order to allow them to be consumable from javascript.
-      dynamic handlePropValidator(
+      _JsError? handlePropValidator(
         JsMap props,
         String propName,
         String? componentName,
@@ -145,5 +147,5 @@ class Component2BridgeImpl extends Component2Bridge {
 
 @JS('Error')
 extension type _JsError._(JSObject _) implements JSObject {
-  external factory _JsError(message);
+  external factory _JsError(String message);
 }

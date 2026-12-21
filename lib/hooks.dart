@@ -137,9 +137,10 @@ StateHook<T> useStateLazy<T>(T Function() init) =>
 /// See: <https://reactjs.org/docs/hooks-effect.html#tip-optimizing-performance-by-skipping-effects>.
 void useEffect(dynamic Function() sideEffect, [List<Object?>? dependencies]) {
   final wrappedSideEffect = () {
-    final result = sideEffect();
-    if (result is Function) {
-      return result.toJS;
+    final cleanup = sideEffect();
+    if (cleanup is Function) {
+      assert(cleanup is JSAny Function(), 'must have JSify-able return value (such as void)');
+      return (cleanup as JSAny Function()).toJS;
     }
 
     /// When no cleanup function is returned, [sideEffect] returns undefined.
@@ -657,7 +658,7 @@ dynamic useDebugValue<T>(T value, [dynamic Function(T)? format]) {
   if (format == null) {
     return DartValueWrapper.unwrapIfNeeded(React.useDebugValue(DartValueWrapper.wrapIfNeeded(value)));
   }
-  return DartValueWrapper.unwrapIfNeeded(React.useDebugValue(DartValueWrapper.wrapIfNeeded(value), ((JSAny? value) => DartValueWrapper.unwrapIfNeeded(format(DartValueWrapper.unwrapIfNeeded(value)))).toJS));
+  return DartValueWrapper.unwrapIfNeeded(React.useDebugValue(DartValueWrapper.wrapIfNeeded(value), ((JSAny? value) => DartValueWrapper.wrapIfNeeded(format(DartValueWrapper.unwrapIfNeeded(value)))).toJS));
 }
 
 /// Converts hook [dependencies] to a JS array for React.
