@@ -10,6 +10,7 @@ import 'package:react/react_client/react_interop.dart';
 
 import 'package:react/src/js_interop_util.dart';
 import 'package:react/src/react_client/factory_util.dart';
+import 'package:react/src/react_client/js_react_node.dart';
 import 'package:react/src/react_client/private_utils.dart' show DartValueWrapper;
 
 // ignore: deprecated_member_use_from_same_package
@@ -94,7 +95,7 @@ class ReactDartComponentFactoryProxy<TComponent extends Component> extends React
     var children = convertArgsToChildren(childrenArgs);
     children = listifyChildren(children);
 
-    return React.createElement(type, generateExtendedJsProps(props, children, defaultProps: defaultProps), jsifyReactNode(children));
+    return React.createElement(type, generateExtendedJsProps(props, children, defaultProps: defaultProps), JSReactNode.toJs(children));
   }
 
   /// Returns a JavaScript version of the specified [props], preprocessed for consumption by ReactJS and prepared for
@@ -220,9 +221,9 @@ class ReactJsContextComponentFactoryProxy extends ReactJsComponentFactoryProxy {
       // TODO this is gross, maybe we have a version of generateChildren that doesn't jsify?
       final contextCallback = children.tryJsUnboxAs<Function>();
       if (contextCallback != null) {
-        children = (args) {
+        children = JSReactNode((args) {
           return contextCallback(DartValueWrapper.unwrapIfNeeded(args));
-        }.toJS;
+        }.toJS);
       }
     }
 
@@ -362,7 +363,7 @@ JSFunction<JsFunctionComponent> _wrapFunctionComponent(DartFunctionComponent dar
   // See: https://github.com/dart-lang/sdk/issues/27485
   JSAny? jsFunctionComponent(JsMap jsProps, [JsMap? _legacyContext]) =>
       // ignore: invalid_use_of_visible_for_testing_member
-      componentZone.run(() => jsifyReactNode(dartFunctionComponent(JsBackedMap.backedBy(jsProps))));
+      componentZone.run(() => JSReactNode.toJs(dartFunctionComponent(JsBackedMap.backedBy(jsProps))));
   final interopFunction = jsFunctionComponent.toJS;
   if (displayName != null) {
     // This is a work-around to display the correct name in the React DevTools and error boundary component stacks.
@@ -388,7 +389,7 @@ ReactClass _wrapForwardRefFunctionComponent(DartForwardRefFunctionComponent dart
   // See: https://github.com/dart-lang/sdk/issues/27485
   jsFunctionComponent(JsMap props, dynamic ref) =>
       // ignore: invalid_use_of_visible_for_testing_member
-      componentZone.run(() => jsifyReactNode(dartFunctionComponent(JsBackedMap.backedBy(props), ref)));
+      componentZone.run(() => JSReactNode.toJs(dartFunctionComponent(JsBackedMap.backedBy(props), ref)));
 
   final interopFunction = jsFunctionComponent.toJS;
   if (displayName != null) {

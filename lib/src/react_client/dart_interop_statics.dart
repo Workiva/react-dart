@@ -9,8 +9,8 @@ import 'package:react/react_client/bridge.dart';
 import 'package:react/react_client/js_backed_map.dart';
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/react_client/zone.dart';
-import 'package:react/src/react_client/factory_util.dart' show jsifyReactNode;
 import 'package:react/src/react_client/internal_react_interop.dart';
+import 'package:react/src/react_client/js_react_node.dart';
 
 import 'package:react/src/react_client/private_utils.dart';
 import 'package:react/src/typedefs.dart';
@@ -219,7 +219,7 @@ final ReactDartInteropStatics dartInteropStatics = (() {
     handleComponentWillUnmount: ((ExternalDartReference<Component> component) =>
         handleComponentWillUnmount(component.toDartObject)).toJS,
     handleRender: ((ExternalDartReference<Component> component) =>
-        jsifyReactNode(handleRender(component.toDartObject))).toJS,
+        JSReactNode.toJs(handleRender(component.toDartObject))).toJS,
   );
 })();
 
@@ -392,5 +392,5 @@ abstract class ReactDartInteropStatics2 {
             handleGetDerivedStateFromError(componentStatics.toDartObject, error)).toJS
     ..['handleRender'] =
         ((ExternalDartReference<Component2> component, JsMap jsProps, JsMap jsState, JSAny? jsContext) =>
-            jsifyReactNode(handleRender(component.toDartObject, jsProps, jsState, jsContext))).toJS;
+            JSReactNode.toJs(handleRender(component.toDartObject, jsProps, jsState, jsContext))).toJS;
 }

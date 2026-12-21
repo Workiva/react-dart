@@ -5,6 +5,7 @@ import 'package:react/react_client/js_backed_map.dart';
 import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/src/react_client/internal_react_interop.dart';
+import 'package:react/src/react_client/js_react_node.dart';
 import 'package:react/src/typedefs.dart';
 
 /// Converts a list of variadic children arguments to children that should be passed to ReactJS.
@@ -96,7 +97,7 @@ bool isRefArgumentDefinitelyNonNullable(Function(Never) callbackRef) {
 /// - `[]` if there are no args and [shouldAlwaysBeList] is true
 /// - the single child if only one was specified
 /// - otherwise, the same list of args, will all top-level children validated
-JSAny? generateChildren(List childrenArgs, {bool shouldAlwaysBeList = false}) {
+JSReactNode? generateChildren(List childrenArgs, {bool shouldAlwaysBeList = false}) {
   var children;
 
   if (childrenArgs.isEmpty) {
@@ -122,24 +123,7 @@ JSAny? generateChildren(List childrenArgs, {bool shouldAlwaysBeList = false}) {
     markChildrenValidated(children);
   }
 
-  return jsifyReactNode(children);
-}
-
-JSAny? jsifyReactNode(Object? object) {
-  if (object == null) return jsNull;
-
-  // E.g., ReactElement
-  if (object.isA<JSAny>()) return object as JSAny;
-
-  return switch (object) {
-    String() => object.toJS,
-    num() => object.toJS,
-    bool() => object.toJS,
-    List<ReactElement>() => object.toJS,
-    List() => object.map(jsifyReactNode).toList().toJS,
-    // Unsupported objects.
-    _ => object.toJSBox,
-  };
+  return JSReactNode.toJs(children);
 }
 
 /// Converts [props] into a [JsMap] that can be utilized with `React.createElement()`.

@@ -7,7 +7,8 @@
 @JS()
 library react_client.react_interop;
 
-import 'dart:html';
+import 'package:react/src/react_client/js_react_node.dart';
+import 'package:web/web.dart' as web;
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
@@ -18,7 +19,6 @@ import 'package:react/react_client/js_backed_map.dart';
 import 'package:react/react_client/component_factory.dart' show ReactDartWrappedComponentFactoryProxy;
 import 'package:react/src/react_client/dart2_interop_workaround_bindings.dart';
 import 'package:react/src/react_client/private_utils.dart';
-import 'package:react/src/typedefs.dart';
 
 typedef ReactJsComponentFactory = ReactElement Function(dynamic props, dynamic children);
 
@@ -143,7 +143,7 @@ class Ref<T> {
 
     // Note: this ReactComponent check will pass for many types of JS objects,
     // so don't assume for sure that it's a ReactComponent
-    if (jsCurrent != null && jsCurrent is! Element && jsCurrent.isA<JSObject>()) {
+    if (jsCurrent != null && jsCurrent.isA<JSObject>() && jsCurrent.isA<web.Element>()) {
       final dartCurrent = (jsCurrent as ReactComponent).dartComponent;
 
       if (dartCurrent != null) {
@@ -315,9 +315,9 @@ ReactComponentFactoryProxy memo2(ReactComponentFactoryProxy factory,
 }
 
 abstract class ReactDom {
-  static Element? findDOMNode(ReactNode object) => ReactDOM.findDOMNode(object);
-  static dynamic render(ReactNode component, Element element) => ReactDOM.render(component, element);
-  static bool unmountComponentAtNode(Element element) => ReactDOM.unmountComponentAtNode(element);
+  static web.Element? findDOMNode(JSAny? object) => ReactDOM.findDOMNode(object);
+  static dynamic render(JSReactNode? component, web.Element element) => ReactDOM.render(component, element);
+  static bool unmountComponentAtNode(web.Element element) => ReactDOM.unmountComponentAtNode(element);
 
   /// Returns a a portal that renders [children] into a [container].
   ///
@@ -326,7 +326,7 @@ abstract class ReactDom {
   /// [children] can be any renderable React child, such as a [ReactElement], [String], or fragment.
   ///
   /// See: <https://reactjs.org/docs/portals.html>
-  static ReactPortal createPortal(ReactNode children, Element container) => ReactDOM.createPortal(children, container);
+  static ReactPortal createPortal(JSReactNode? children, web.Element container) => ReactDOM.createPortal(children, container);
 }
 
 @JS('ReactDOMServer')
@@ -492,7 +492,7 @@ extension type ReactElement._(JSObject _) implements JSObject {
   external String get key;
 
   /// This element's `ref`, which can be used to access the associated
-  /// [Component]/[ReactComponent]/[Element] after it has been rendered.
+  /// [Component]/[ReactComponent]/[web.Element] after it has been rendered.
   ///
   /// See: <https://reactjs.org/docs/refs-and-the-dom.html>.
   external JSAny? get ref;
@@ -508,7 +508,7 @@ extension type ReactElement._(JSObject _) implements JSObject {
 ///
 /// See: <https://reactjs.org/docs/portals.html>
 extension type ReactPortal._(JSObject _) implements JSObject {
-  external JSAny? /* ReactNodeList */ get children;
+  external JSReactNode? get children;
   external JSAny? get containerInfo;
 }
 
@@ -599,12 +599,13 @@ class ReactDartComponentInternal {
 /// A JS variable that can be used with Dart interop in order to force returning a JavaScript `null`.
 /// Use this if dart2js is possibly converting Dart `null` into `undefined`.
 @JS('_jsNull')
-external JSAny? get jsNull;
+// ignore: prefer_void_to_null
+external Null get jsNull;
 
 /// A JS variable that can be used with Dart interop in order to force returning a JavaScript `undefined`.
 /// Use this if dart2js is possibly converting Dart `undefined` into `null`.
-@JS('_jsUndefined')
-external JSAny? get jsUndefined;
+// ignore: prefer_void_to_null
+external Null get jsUndefined;
 
 /// Throws the error passed to it from Javascript.
 /// This allows us to catch the error in dart which re-dartifies the js errors/exceptions.
