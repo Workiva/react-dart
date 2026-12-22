@@ -2072,7 +2072,7 @@ main() {
             expect(dataTransfer.files, isEmpty);
             expect(dataTransfer.types, isNotNull);
             expect(dataTransfer.types, isEmpty);
-            expect(dataTransfer.effectAllowed, null);
+            expect(dataTransfer.effectAllowed, 'uninitialized');
             expect(dataTransfer.dropEffect, null);
           });
         });
