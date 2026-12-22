@@ -422,6 +422,19 @@ abstract class ReactDartComponentVersion {
 
     return null;
   }
+
+  /// Returns [ReactClass.dartComponentVersion] if [instance] is a Dart component
+  /// (react-dart [ReactElement] or [ReactComponent]), and null for other types of components.
+  @protected
+  String? fromInstance(JSObject? instance) {
+    if (instance == null) return null;
+    if (instance.isA<web.Element>()) return null;
+
+    // We need `type` if it's a ReactElement, or `constructor` if it's a `ReactComponent`.
+    final type = instance['type'] ?? instance['constructor'];
+    // ignore: invalid_use_of_protected_member
+    return ReactDartComponentVersion.fromType(type);
+  }
 }
 
 /// A JS interop class used as an argument to [React.createClass].
