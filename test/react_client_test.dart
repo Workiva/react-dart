@@ -147,18 +147,18 @@ main() {
         final jsProps = unconvertJsProps(component);
         for (final key in knownEventKeys) {
           expect(jsProps[key], isNotNull, reason: 'JS event handler prop should not be null');
-          expect(jsProps[key], anyOf(same(originalHandlers[key]), same(allowInterop(originalHandlers[key]!))),
-              reason: 'JS event handler should be the original or original wrapped in allowInterop');
+          expect(jsProps[key], same(originalHandlers[key]),
+              reason: 'JS event handler should be the original');
         }
       });
 
-      test(', except for a JS composite component (handlers should already be unconverted)', () {
+      test('for a JS composite component)', () {
         final component = testJsComponentFactory(props);
         final jsProps = unconvertJsProps(component);
         for (final key in knownEventKeys) {
           expect(jsProps[key], isNotNull, reason: 'JS event handler prop should not be null');
-          expect(jsProps[key], same(allowInterop(originalHandlers[key]!)),
-              reason: 'JS event handler prop was unexpectedly modified');
+          expect(jsProps[key], same(originalHandlers[key]),
+              reason: 'JS event handler should be the original');
         }
       });
     });
