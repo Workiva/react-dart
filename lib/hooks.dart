@@ -3,6 +3,7 @@ import 'dart:js_interop';
 import 'package:meta/meta.dart';
 import 'package:react/react.dart';
 import 'package:react/react_client/react_interop.dart';
+import 'package:react/src/react_client/factory_util.dart';
 import 'package:react/src/react_client/private_utils.dart';
 
 /// The return value of [useState].
@@ -560,7 +561,7 @@ void useImperativeHandle(dynamic ref, dynamic Function() createHandle, [List<dyn
     // - https://github.com/facebook/flow/blob/master@%7B2020-09-08%7D/lib/react.js#L373
     // - https://github.com/facebook/flow/blob/master@%7B2020-09-08%7D/lib/react.js#L305
     // and not just a ref object, so we type it as dynamic here.
-    React.useImperativeHandle(ref is Ref ? ref.jsRef : ref, (() => DartValueWrapper.wrapIfNeeded(createHandle())).toJS, _jsifyDependencies(dependencies));
+    React.useImperativeHandle(ref != null ? jsifyRef(ref) : null, (() => DartValueWrapper.wrapIfNeeded(createHandle())).toJS, _jsifyDependencies(dependencies));
 
 /// Displays [value] as a label for a custom hook in React DevTools.
 ///

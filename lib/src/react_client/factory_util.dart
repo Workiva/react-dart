@@ -35,7 +35,7 @@ void convertRefValue(Map args) {
 }
 
 void convertRefValue2(
-  Map args, {
+  Map<dynamic, Object?> args, {
   @Deprecated('This always behaves as true, since all callback refs need wrapping under new JS interop.')
   bool convertCallbackRefValue = true,
   List<String> additionalRefPropKeys = const [],
@@ -44,28 +44,38 @@ void convertRefValue2(
 
   for (final refKey in refKeys) {
     final ref = args[refKey];
-    if (ref is Ref) {
-      args[refKey] = ref.jsRef;
-      // If the ref is a callback, pass ReactJS a function that will call it
-      // with the Dart Component instance, not the ReactComponent instance.
-      //
-      // Use _CallbackRef<Null> to check arity, since parameters could be non-dynamic, and thus
-      // would fail the `is _CallbackRef<dynamic>` check.
-      // See https://github.com/dart-lang/sdk/issues/34593 for more information on arity checks.
-      // ignore: prefer_void_to_null
-    } else if (ref is Function(Never)) {
-      assert(!isRefArgumentDefinitelyNonNullable(ref), nonNullableCallbackRefArgMessage);
-      args[refKey] = (JSAny? instance) {
-        // Call as dynamic to perform dynamic dispatch, since we can't cast to _CallbackRef<dynamic>,
-        // and since calling with non-null values will fail at runtime due to the _CallbackRef<Null> typing.
-        if (instance != null && instance.isA<JSObject>() && (instance as ReactComponent).dartComponent != null) {
-          return (ref as dynamic)(instance.dartComponent) as JSAny?;
-        }
-
-        // Need to unwrap imperative handle values
-        return (ref as dynamic)(DartValueWrapper.unwrapIfNeeded(instance)) as JSAny?;
-      }.toJS;
+    if (ref != null) {
+      args[refKey] = jsifyRef(ref);
     }
+  }
+}
+
+JSAny jsifyRef(Object ref) {
+  if (ref is Ref) {
+    return ref.jsRef;
+    // If the ref is a callback, pass ReactJS a function that will call it
+    // with the Dart Component instance, not the ReactComponent instance.
+    //
+    // Use _CallbackRef<Null> to check arity, since parameters could be non-dynamic, and thus
+    // would fail the `is _CallbackRef<dynamic>` check.
+    // See https://github.com/dart-lang/sdk/issues/34593 for more information on arity checks.
+    // ignore: prefer_void_to_null
+  } else if (ref is Function(Never)) {
+    assert(!isRefArgumentDefinitelyNonNullable(ref), nonNullableCallbackRefArgMessage);
+    return (JSAny? instance) {
+      // Call as dynamic to perform dynamic dispatch, since we can't cast to _CallbackRef<dynamic>,
+      // and since calling with non-null values will fail at runtime due to the _CallbackRef<Null> typing.
+      if (instance != null && instance.isA<JSObject>() && (instance as ReactComponent).dartComponent != null) {
+        return (ref as dynamic)(instance.dartComponent) as JSAny?;
+      }
+
+      // Need to unwrap imperative handle values
+      return (ref as dynamic)(DartValueWrapper.unwrapIfNeeded(instance)) as JSAny?;
+    }.toJS;
+  } else if (ref is String) {
+    return ref.toJS;
+  } else {
+    return ref as JSAny;
   }
 }
 
