@@ -11,6 +11,7 @@ import 'package:react/react.dart';
 import 'package:react/react_client.dart';
 import 'package:react/react_dom.dart' as react_dom;
 import 'package:react/react_test_utils.dart' as react_test_utils;
+import 'package:react/src/react_client/private_utils.dart' show DartValueWrapper;
 import 'package:test/test.dart';
 
 import 'factory/common_factory_tests.dart';
@@ -824,9 +825,16 @@ main() {
           return react.div({});
         });
 
-        refTests<Map>(factory, verifyRefValue: (refValue) {
-          expect(refValue, same(customRefValue));
-        });
+        refTests<Map>(
+          factory,
+          verifyRefValue: (refValue) {
+            expect(refValue, same(customRefValue));
+          },
+          // Dart handles are boxed when stored in JS ref objects.
+          verifyJsRefValue: (refValue) {
+            expect(DartValueWrapper.unwrapIfNeeded(refValue), same(customRefValue));
+          },
+        );
       });
     });
 

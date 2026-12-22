@@ -11,6 +11,7 @@ import 'package:react/react.dart' as react;
 import 'package:react/react_test_utils.dart' as rtu;
 import 'package:react/react_client/component_factory.dart';
 import 'package:react/react_client/react_interop.dart';
+import 'package:react/src/react_client/private_utils.dart' show DartValueWrapper;
 import 'package:test/test.dart';
 
 import 'factory/common_factory_tests.dart';
@@ -62,9 +63,16 @@ main() {
       });
 
       group('- refs -', () {
-        refTests<TestImperativeHandle>(LazyTest, verifyRefValue: (ref) {
-          expect(ref, isA<TestImperativeHandle>());
-        });
+        refTests<TestImperativeHandle>(
+          LazyTest,
+          verifyRefValue: (ref) {
+            expect(ref, isA<TestImperativeHandle>());
+          },
+          // Dart handles are boxed when stored in JS ref objects.
+          verifyJsRefValue: (ref) {
+            expect(DartValueWrapper.unwrapIfNeeded(ref), isA<TestImperativeHandle>());
+          },
+        );
       });
     });
 

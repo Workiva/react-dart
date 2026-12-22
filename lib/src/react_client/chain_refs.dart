@@ -3,6 +3,7 @@ import 'dart:js_interop_unsafe';
 
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/src/react_client/factory_util.dart';
+import 'package:react/src/react_client/private_utils.dart' show DartValueWrapper;
 
 import '../../react.dart' as react;
 
@@ -71,17 +72,20 @@ Object? chainRefList(List<Object?> refs) {
   // FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
   // DEALINGS IN THE SOFTWARE.
   void _chainedRef(value) {
+    // Dart values are boxed for JS refs, to match what React stores (and what Dart refs unwrap).
+    final jsValue = DartValueWrapper.wrapIfNeeded(value);
+
     for (final ref in nonNullRefs) {
       if (ref is Function) {
         ref(value);
       } else if (ref.isA<JSFunction>()) {
-        (ref as JSFunction).callAsFunction(null, value);
+        (ref as JSFunction).callAsFunction(null, jsValue);
       } else if (ref is Ref) {
         // ignore: invalid_use_of_protected_member
         ref.current = value;
       } else {
         // ignore: invalid_use_of_protected_member, deprecated_member_use_from_same_package
-        (ref as JsRef).current = value is react.Component ? value.jsThis : value;
+        (ref as JsRef).current = value is react.Component ? value.jsThis : jsValue;
       }
     }
   }
