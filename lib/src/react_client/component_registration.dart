@@ -89,7 +89,7 @@ ReactDartComponentFactoryProxy registerComponent(
     // Cache default props and store them on the ReactClass so they can be used
     // by ReactDartComponentFactoryProxy and externally.
     final defaultProps = Map.unmodifiable(componentInstance.getDefaultProps());
-    reactComponentClass.dartDefaultProps = defaultProps.toExternalReference;
+    reactComponentClass.dartDefaultProps = defaultProps;
 
     return ReactDartComponentFactoryProxy(reactComponentClass);
   } catch (e, stack) {

@@ -379,9 +379,11 @@ extension type ReactClass._(JSObject _) implements JSObject {
   /// For use in `ReactDartComponentFactoryProxy` when creating new [ReactElement]s,
   /// or for external use involving inspection of Dart prop defaults.
   @Deprecated('Only used with the deprecated Component base class and not Component2.')
-  external ExternalDartReference<Map>? get dartDefaultProps;
-  @Deprecated('Only used with the deprecated Component base class and not Component2.')
-  external set dartDefaultProps(ExternalDartReference<Map>? value);
+  Map? get dartDefaultProps => _dartDefaultProps?.toDartObject;
+  set dartDefaultProps(Map? value) => _dartDefaultProps = value?.toExternalReference;
+
+  @JS('dartDefaultProps')
+  external ExternalDartReference<Map>? _dartDefaultProps;
 
   /// A string to distinguish between different Dart component implementations / base classes.
   ///
@@ -645,6 +647,9 @@ extension type ReactErrorInfo._(JSObject _) implements JSObject {
   external set componentStack(String value);
 
   /// The dart stack trace associated with this error.
-  external ExternalDartReference<StackTrace> get dartStackTrace;
-  external set dartStackTrace(ExternalDartReference<StackTrace> value);
+  StackTrace get dartStackTrace => _dartStackTrace.toDartObject;
+  set dartStackTrace(StackTrace value) => _dartStackTrace = value.toExternalReference;
+
+  @JS('dartStackTrace')
+  external ExternalDartReference<StackTrace> _dartStackTrace;
 }

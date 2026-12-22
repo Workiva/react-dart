@@ -324,7 +324,7 @@ abstract class ReactDartInteropStatics2 {
         try {
           throwErrorFromJS(error);
         } catch (e, stack) {
-          info.dartStackTrace = stack.toExternalReference;
+          info.dartStackTrace = stack;
           // The Dart stack track gets lost so we manually add it to the info object for reference.
           component.componentDidCatch(e, info);
         }
