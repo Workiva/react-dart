@@ -504,7 +504,7 @@ extension type ReactElement._(JSObject _) implements JSObject {
   /// (as arguments to a factory, as opposed to items within a list/iterable).
   ///
   /// See: <https://reactjs.org/docs/reconciliation.html#keys>.
-  external String get key;
+  external String? get key;
 
   /// This element's `ref`, which can be used to access the associated
   /// [Component]/[ReactComponent]/[web.Element] after it has been rendered.
