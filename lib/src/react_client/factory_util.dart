@@ -36,6 +36,7 @@ void convertRefValue(Map args) {
 
 void convertRefValue2(
   Map args, {
+  @Deprecated('This always behaves as true, since all callback refs need wrapping under new JS interop.')
   bool convertCallbackRefValue = true,
   List<String> additionalRefPropKeys = const [],
 }) {
@@ -52,7 +53,7 @@ void convertRefValue2(
       // would fail the `is _CallbackRef<dynamic>` check.
       // See https://github.com/dart-lang/sdk/issues/34593 for more information on arity checks.
       // ignore: prefer_void_to_null
-    } else if (ref is Function(Never) && convertCallbackRefValue) {
+    } else if (ref is Function(Never)) {
       assert(!isRefArgumentDefinitelyNonNullable(ref), nonNullableCallbackRefArgMessage);
       args[refKey] = (JSAny? instance) {
         // Call as dynamic to perform dynamic dispatch, since we can't cast to _CallbackRef<dynamic>,
@@ -131,13 +132,13 @@ JSReactNode? generateChildren(List childrenArgs, {bool shouldAlwaysBeList = fals
 /// Converts [props] into a [JsMap] that can be utilized with `React.createElement()`.
 JsMap generateJsProps(Map props,
     {bool convertRefValue = true,
+    @Deprecated('This always behaves as true, since all callback refs need wrapping under new JS interop.')
     bool convertCallbackRefValue = true,
     List<String> additionalRefPropKeys = const [],
     bool wrapWithJsify = true}) {
   final propsForJs = JsBackedMap.from(props);
   if (convertRefValue) {
-    convertRefValue2(propsForJs,
-        convertCallbackRefValue: convertCallbackRefValue, additionalRefPropKeys: additionalRefPropKeys);
+    convertRefValue2(propsForJs, additionalRefPropKeys: additionalRefPropKeys);
   }
 
   assert(!mapHasCallbackRefWithDefinitelyNonNullableArgument(propsForJs), nonNullableCallbackRefArgMessage);
