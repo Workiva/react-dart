@@ -300,7 +300,7 @@ class ReactJsComponentFactoryProxy extends ReactComponentFactoryProxy {
   ReactElement build(Map props, [List<ReactNode> childrenArgs = const []]) {
     final children = generateChildren(childrenArgs, shouldAlwaysBeList: alwaysReturnChildrenAsList);
     final convertedProps =
-        generateJsProps(props, additionalRefPropKeys: _additionalRefPropKeys);
+        generateJsProps(props, convertCallbackRefValue: false, additionalRefPropKeys: _additionalRefPropKeys);
     return React.createElement(type, convertedProps, children);
   }
 }
@@ -320,7 +320,7 @@ class ReactDomComponentFactoryProxy extends ReactComponentFactoryProxy {
   @override
   ReactElement build(Map props, [List<ReactNode> childrenArgs = const []]) {
     final children = generateChildren(childrenArgs);
-    final convertedProps = generateJsProps(props, wrapWithJsify: true);
+    final convertedProps = generateJsProps(props, convertCallbackRefValue: false, wrapWithJsify: true);
     return React.createElement(type.toJS, convertedProps, children);
   }
 
@@ -339,7 +339,7 @@ class ReactBuiltInComponentFactoryProxy extends ReactComponentFactoryProxy {
   @override
   ReactElement build(Map props, [List<ReactNode> childrenArgs = const []]) {
     final children = generateChildren(childrenArgs);
-    final convertedProps = generateJsProps(props, wrapWithJsify: false);
+    final convertedProps = generateJsProps(props, convertCallbackRefValue: false, wrapWithJsify: false);
     return React.createElement(type, convertedProps, children);
   }
 }
