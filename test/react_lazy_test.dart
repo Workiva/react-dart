@@ -3,11 +3,13 @@
 library react.react_lazy_test;
 
 import 'dart:async';
+import 'dart:html';
 import 'dart:js_util';
 
 import 'package:js/js.dart';
 import 'package:react/hooks.dart';
 import 'package:react/react.dart' as react;
+import 'package:react/react_dom.dart' as react_dom;
 import 'package:react/react_test_utils.dart' as rtu;
 import 'package:react/react_client/component_factory.dart';
 import 'package:react/react_client/react_interop.dart';
@@ -49,6 +51,8 @@ main() {
             return react.div({...props});
           }));
 
+      setUpAll(() => _loadLazyComponent(LazyTest));
+
       group('- common factory behavior -', () {
         commonFactoryTests(
           LazyTest,
@@ -79,6 +83,8 @@ main() {
     group('JS component', () {
       final LazyJsTest = react.lazy(() async => ReactJsComponentFactoryProxy(_JsFoo));
 
+      setUpAll(() => _loadLazyComponent(LazyJsTest));
+
       group('- common factory behavior -', () {
         commonFactoryTests(
           LazyJsTest,
@@ -105,6 +111,27 @@ main() {
       });
     });
   });
+}
+
+/// Renders [lazyFactory] within a Suspense boundary and waits for it to load.
+///
+/// Many shared tests render without a Suspense boundary, which throws if the component hasn't loaded yet,
+/// so this keeps them from depending on whether an earlier test happened to load it.
+Future<void> _loadLazyComponent(react.ReactComponentFactoryProxy lazyFactory) async {
+  final mounted = Completer<void>();
+  final mountNode = DivElement();
+  react_dom.render(
+      react.Suspense(
+        {'fallback': 'Loading...'},
+        lazyFactory({
+          'ref': (_) {
+            if (!mounted.isCompleted) mounted.complete();
+          },
+        }),
+      ),
+      mountNode);
+  await mounted.future;
+  react_dom.unmountComponentAtNode(mountNode);
 }
 
 class TestImperativeHandle {}
