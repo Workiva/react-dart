@@ -426,7 +426,7 @@ abstract class ReactDartComponentVersion {
   /// Returns [ReactClass.dartComponentVersion] if [instance] is a Dart component
   /// (react-dart [ReactElement] or [ReactComponent]), and null for other types of components.
   @protected
-  String? fromInstance(JSObject? instance) {
+  static String? fromInstance(JSObject? instance) {
     if (instance == null) return null;
     if (instance.isA<web.Element>()) return null;
 
