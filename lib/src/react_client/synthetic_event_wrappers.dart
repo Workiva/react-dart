@@ -104,10 +104,10 @@ extension type SyntheticEvent._(JSObject _) implements JSObject {
   /// Prevents further propagation of the current event.
   ///
   /// See: <https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation>
-  dynamic get stopPropagation => _stopPropagation;
+  void stopPropagation() => _stopPropagation();
 
   @JS('stopPropagation')
-  external JSAny? get _stopPropagation;
+  external void _stopPropagation();
 
   /// Cancels the [Event] if it is [cancelable], without stopping further propagation of the event.
   ///
